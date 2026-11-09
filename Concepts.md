@@ -102,7 +102,7 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **Conditional action value.** For one hand at one decision, the expected utility of forcing a legal action once and following the average strategy afterward. A legal action with probability 0 still has a value. Later decisions follow the stored average. Study can show it in local chips (fold displayed as 0) or in the root-centered number.
 
-**Check-down equity.** Expected fraction of the pot won at showdown, tie worth one half, if no further betting is modeled. Units are a fraction in `[0, 1]`. `equity_calculator` computes it by enumerating boards. Study's node equity uses `StreetBatchSolver::checkdown_equity` and the cached rank tables.
+**Equity.** Expected fraction of the pot won at showdown. A tie is worth one half. Units are a fraction in `[0, 1]`. `equity_calculator` computes it by enumerating boards. Study's node equity uses `StreetBatchSolver::checkdown_equity` and the cached rank tables.
 
 **Pair-runout.** One legal private-hand pair times one board completion, the work unit of the standalone equity enumerator. `kDefaultMaxPairRunouts` is 1,100,000, enough for a full-range river and not enough for a full-range turn.
 

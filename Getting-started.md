@@ -125,7 +125,7 @@ The process prints `phase: start`, then construction, cache init, training, and 
 
 This prints `estimated_peak_bytes`, the budget, deal and infoset counts, and `fits_budget`. It does not train. `estimated_peak_bytes` is the labeled plan from construction.
 
-## Check-down equity
+## Equity
 
 ```sh
 ./build/equity_calculator \
@@ -134,7 +134,7 @@ This prints `estimated_peak_bytes`, the budget, deal and infoset counts, and `fi
   --ip "AhAc:1,2c3d:1e-18"
 ```
 
-The result is the fraction of the pot won at showdown if the hands check it down. Raise or lower the work ceiling with `--max-pair-runouts` or `POKER_EQUITY_MAX_PAIR_RUNOUTS`. The library default admits a full-range river and rejects a full-range turn (`docs/EQUITY.md`).
+The result is each range's equity, as a fraction of the pot. A tie is worth one half. Raise or lower the work ceiling with `--max-pair-runouts` or `POKER_EQUITY_MAX_PAIR_RUNOUTS`. The library default admits a full-range river and rejects a full-range turn (`docs/EQUITY.md`).
 
 ## Study UI
 

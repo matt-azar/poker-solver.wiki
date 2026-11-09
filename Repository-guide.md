@@ -32,7 +32,7 @@ Dependency direction is one way.
 | `poker_solver_reference` | `src/reference/` | Kuhn object code. Built when `POKER_SOLVER_ENABLE_REFERENCE` is ON (default). Defines `POKER_SOLVER_HAS_REFERENCE`. |
 | `poker_solver_legacy_river` | `src/legacy/river_batch.cpp` | `RiverBatchSolver` for PSOL kind 2 and oracle fixtures. Default ON. Production `poker_solver` does not link this target. |
 | `poker_study` | `src/explorer/value_worker.cpp`, `checkpoint.cpp` | Session services on top of the solver. Links the legacy river library when that option is ON. |
-| `poker_equity` | via `cmake/EquityTargets.cmake` | Check-down equity. Depends only on primitives. |
+| `poker_equity` | via `cmake/EquityTargets.cmake` | Equity. Depends only on primitives. |
 | `poker_solver_core` | interface library | Old name for `poker_study`. |
 
 Header-only pieces stay out of those libraries and are pulled in by the translation unit that includes them: `StreetGame`, `RiverGame`, and `CfrTrainer` (`include/game/`, `include/solver/trainer.hpp`).
@@ -52,7 +52,7 @@ Header-only pieces stay out of those libraries and are pulled in by the translat
 | `include/solver/node_lock.hpp` | `FullNode` and `SelectedCombos` locks. |
 | `include/solver/tree_edit.hpp` | Force, remove, and add-size on a public path. |
 | `include/poker/card.hpp`, `hand_eval.hpp`, `range.hpp` | Card ids, hand values, range text. |
-| `include/poker/equity.hpp` | Standalone check-down equity. |
+| `include/poker/equity.hpp` | Standalone equity. |
 | `include/explorer/checkpoint.hpp` | `.psol` document. |
 | `include/explorer/session.hpp` | Study session held by the HTTP server. |
 
@@ -83,7 +83,7 @@ Header-only pieces stay out of those libraries and are pulled in by the translat
 | `street_solver` | `src/cli/street_main.cpp` | Flop, turn, or river on `StreetBatchSolver`. `--reference` uses `StreetGame`. |
 | `river_solver` | `src/cli/river_main.cpp` | Five-card CLI. Maps the river config onto the street path. |
 | `explorer` | `src/cli/explorer_main.cpp`, `src/explorer/server_*.cpp`, `equity_jobs.cpp`, `equity_http.cpp` | HTTP server. Default bind `127.0.0.1:8765`. Built only when the legacy-river option is ON. |
-| `equity_calculator` | `src/cli/equity_main.cpp` | Check-down equity CLI. |
+| `equity_calculator` | `src/cli/equity_main.cpp` | Equity CLI. |
 | `kuhn_solver` | `src/cli/kuhn_main.cpp` | Kuhn. Reference option only. |
 | `leduc_solver` | `src/cli/leduc_main.cpp` | Leduc. Reference option only. |
 
@@ -115,7 +115,7 @@ Study UI: `desktop/src/main.tsx`. The typed HTTP client is `desktop/src/engine/c
 | `tests/unit/test_rake.cpp`, `test_icm.cpp`, `test_incentives.cpp` | Optional payoffs, including solve tests for ICM and incentives. |
 | `tests/unit/test_checkpoint.cpp` | `.psol` round trip. |
 | `tests/unit/test_explorer_http.cpp`, `test_explorer_workflow.cpp` | HTTP API. The workflow test spawns `explorer`. |
-| `tests/equity/` | Check-down equity and the equity CLI. |
+| `tests/equity/` | Equity library and the equity CLI. |
 
 `tests/harness.hpp` is shared by the unit suites. `tests/legacy_ui/browse.test.js` covers the fallback page.
 

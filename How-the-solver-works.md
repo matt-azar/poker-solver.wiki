@@ -137,7 +137,7 @@ These are recorded in the repo docs and tests. Each number belongs to the tree n
 
 After training, a node query can force one action and then follow the stored average. That conditional value is defined when some compatible opponent reach remains. The query does not invent a uniform opponent for a hand with no compatible mass. Hero's own strategic reach can be zero and the counterfactual value can still be defined. The formula is in `docs/MATHEMATICS.md`. Folding's root-centered value includes chips already invested. Study displays a local basis by default (fold shows as 0) and can switch to the root-centered number.
 
-Check-down equity is the expected fraction of the pot won at showdown, with a tie worth one half.
+Equity is the expected fraction of the pot won at showdown, with a tie worth one half.
 
 - `equity_calculator` and `poker::holdem::showdown_equity` enumerate board completions pair by pair (`include/poker/equity.hpp`).
 - Study's node `/equity` calls `StreetBatchSolver::checkdown_equity`: the node's reaching weights and the solver's cached rank tables. On a flop it averages one representative per unordered completion. The docs state that this matches `showdown_equity` on those reaches (`docs/EQUITY.md`).
