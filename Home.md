@@ -14,8 +14,6 @@ No public license is granted for this version. See `LICENSE`.
 - Someone running the local Study workstation (solve, browse, lock, compare, save).
 - Someone reading or changing the C++ engine, the explorer HTTP API, or the React UI.
 
-Kuhn and Leduc (`kuhn_solver`, `leduc_solver`) are tiny games that check the shared CFR trainer. They are not the Study product.
-
 ## Two ways to run a spot
 
 **Command line.** `street_solver` is the main program. `river_solver` is a five-card front end onto the same engine. `equity_calculator` reports check-down showdown equity and does not train a strategy.
