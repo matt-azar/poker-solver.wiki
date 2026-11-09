@@ -1,41 +1,40 @@
 # poker-solver
 
-Heads-up no-limit Texas Hold'em postflop solver. It computes an approximate equilibrium of a betting tree you configure: a flop (3 cards), a turn (4), or a river (5), with a fixed menu of bet and raise sizes. The equilibrium is of that tree. The engine does not search every legal chip amount, and it does not solve preflop or multiway pots.
+Heads-up no-limit Hold'em solver for one postflop tree. Board length is 3 (flop), 4 (turn), or 5 (river). Bet and raise sizes come from the config. The result is an equilibrium of that tree.
 
-The production engine is `StreetBatchSolver` (`include/solver/street_batch.hpp`, implementation under `src/solver/postflop/`). Flop, turn, and river share one public betting tree. Cards still to come are dealt inside that tree. Every runout is enumerated in a fixed order.
+Engine: `StreetBatchSolver` in `include/solver/street_batch.hpp`, code under `src/solver/postflop/`. Flop, turn, and river use one public betting tree. Later board cards are dealt in that tree. Deals are enumerated. There is no RNG.
 
-This page describes the repository at `main` commit `ad323d5`. Longer specifications live in `docs/`, indexed by `docs/README.md`.
+Documented against `main` at `ad323d5`. Longer specs are in `docs/`. Index: `docs/README.md`.
 
-No public license is granted for this version. See `LICENSE`.
+No public license. See `LICENSE`.
 
-## Who it is for
+## Programs
 
-- Someone studying one heads-up postflop spot: two ranges, a board, a pot, equal stacks behind, and a list of sizes.
-- Someone running the local Study workstation (solve, browse, lock, compare, save).
-- Someone reading or changing the C++ engine, the explorer HTTP API, or the React UI.
-
-## Two ways to run a spot
-
-**Command line.** `street_solver` is the main program. `river_solver` is a five-card front end onto the same engine. `equity_calculator` reports equity and does not train a strategy.
-
-**Study workstation.** `explorer` solves and serves `http://127.0.0.1:8765`. The React app in `desktop/` is the UI. A Windows NSIS installer wraps both. See [[Getting started]].
-
-Save and Open use a `.psol` file so a later session resumes the same regrets and strategy sums.
-
-## Map
-
-| Page | What you will find |
+| Program | Role |
 | --- | --- |
-| [[Getting started]] | Requirements, build, the Windows installer, a first solve, and how to open Study |
-| [[How the solver works]] | The public tree, the CFR schedules, what is abstracted, and the path from a config to a Nash gap |
-| [[Repository guide]] | Directories, CMake libraries, and which file is the entry point |
-| [[Concepts]] | Poker and solver words the code actually uses, in plain language |
+| `street_solver` | Flop, turn, or river |
+| `river_solver` | Five-card front end on the same engine |
+| `equity_calculator` | Equity. Does not train |
+| `explorer` | HTTP API on `127.0.0.1:8765` |
+| `desktop/` | React Study UI. The Windows installer wraps explorer and the UI. See [[Getting started]]. |
 
-## What a solve reports
+Save and Open use a `.psol` file. The file stores regrets and strategy sums.
 
-`street_solver` prints `player0_expected_utility` for the out-of-position player, `nash_gap`, and `accuracy`.
+## Pages
 
-- **Nash gap** is NashConv: the sum of the two players' gains from unilaterally best-responding to the average strategy.
-- **Accuracy** is NashConv divided by two (the exploitability figure this project aligns with PioSOLVER). Stopping on `--accuracy` uses Accuracy, as a fraction of the pot unless you ask for chips.
+| Page | Contents |
+| --- | --- |
+| [[Getting started]] | Build, installer, first command, Study UI |
+| [[How the solver works]] | Tree, CFR schedules, pipeline |
+| [[Repository guide]] | Directories and entry points |
+| [[Concepts]] | Terms |
 
-One betting structure is reused on every turn card and every river card.
+## Printed results
+
+`street_solver` prints `player0_expected_utility` (OOP), `nash_gap`, and `accuracy`.
+
+`nash_gap` is NashConv. It is the sum of both players' gains from a unilateral best response to the average strategy.
+
+`accuracy` is NashConv / 2. `--accuracy` stops on Accuracy. The default unit is a fraction of the pot. Pass `chips` for absolute chips.
+
+Every runout card uses the same bet sizes.

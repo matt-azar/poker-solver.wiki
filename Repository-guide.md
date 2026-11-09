@@ -1,124 +1,123 @@
 # Repository guide
 
-Where to look in [matt-azar/poker-solver](https://github.com/matt-azar/poker-solver). Layout matches `README.md` and `CMakeLists.txt` on `main` at `ad323d5`. How a solve runs is [[How the solver works]].
+[matt-azar/poker-solver](https://github.com/matt-azar/poker-solver) at `main` `ad323d5`. Layout from `README.md` and `CMakeLists.txt`. Solve path: [[How the solver works]].
 
 ## Top level
 
 | Path | Role |
 | --- | --- |
-| `include/` | Public C++ headers. Nothing under `include/` includes `legacy/ui/` or `desktop/`. |
-| `src/` | Engine libraries and process entry points. |
-| `desktop/` | React + TypeScript Study UI and the Tauri Windows shell. Product UI. |
-| `legacy/ui/` | Previous explorer page. Served when `desktop/dist` is absent, and kept for regression tests. |
-| `configs/` | Default spots, templates, named ranges, range-profile catalogue. |
-| `docs/` | Primary documents. The index is `docs/README.md`. Planning notes, payoff notes, and the Kuhn/Leduc writeups are under `docs/auxiliary/`. |
-| `examples/` | Short CLI recipes: `streets.md`, `river.md`, `kuhn.md`, `leduc.md`. |
-| `tests/` | CTest sources. |
-| `benchmarks/` | Study benchmark runner and street micro-benches. |
-| `cmake/` | Extra CMake, including the equity targets. |
-| `CMakeLists.txt` | Library boundaries and executables. Project version `0.1.0`. |
-| `LICENSE` | No public license is granted. |
+| `include/` | Public headers. Does not include `legacy/ui/` or `desktop/`. |
+| `src/` | Libraries and `main` functions |
+| `desktop/` | React Study UI and the Tauri Windows shell |
+| `legacy/ui/` | Old explorer page. Served when `desktop/dist` is absent. |
+| `configs/` | Default spots, templates, named ranges, range profiles |
+| `docs/` | Specs. Index `docs/README.md`. Notes under `docs/auxiliary/`. |
+| `docs/ai-context/` | Text packs imported by the Study assistant |
+| `examples/` | CLI examples: `streets.md`, `river.md`, `kuhn.md`, `leduc.md` |
+| `tests/` | CTest sources |
+| `benchmarks/` | Study benchmark runner and street micro-benches |
+| `cmake/` | Extra CMake, including equity targets |
+| `CMakeLists.txt` | Libraries and executables. Version `0.1.0`. |
+| `LICENSE` | No public license |
 
-`docs/ai-context/` holds the text packs the Study assistant imports.
+## Libraries
 
-## CMake libraries
-
-Dependency direction is one way.
+Each target depends only on rows above it.
 
 | Target | Sources | Role |
 | --- | --- | --- |
-| `poker_primitives` | `src/poker/` | Cards, seven-card evaluator, hand categories, ranges. |
-| `poker_solver` | `src/solver/regret_matching.cpp`, `street_batch.cpp`, `src/solver/postflop/` | Production postflop engine. |
-| `poker_solver_reference` | `src/reference/` | Kuhn object code. Built when `POKER_SOLVER_ENABLE_REFERENCE` is ON (default). Defines `POKER_SOLVER_HAS_REFERENCE`. |
-| `poker_solver_legacy_river` | `src/legacy/river_batch.cpp` | `RiverBatchSolver` for PSOL kind 2 and oracle fixtures. Default ON. Production `poker_solver` does not link this target. |
-| `poker_study` | `src/explorer/value_worker.cpp`, `checkpoint.cpp` | Session services on top of the solver. Links the legacy river library when that option is ON. |
-| `poker_equity` | via `cmake/EquityTargets.cmake` | Equity. Depends only on primitives. |
-| `poker_solver_core` | interface library | Old name for `poker_study`. |
+| `poker_primitives` | `src/poker/` | Cards, evaluator, categories, ranges |
+| `poker_solver` | `src/solver/regret_matching.cpp`, `street_batch.cpp`, `src/solver/postflop/` | Postflop engine |
+| `poker_solver_reference` | `src/reference/` | Kuhn. `POKER_SOLVER_ENABLE_REFERENCE` defaults ON. Defines `POKER_SOLVER_HAS_REFERENCE`. |
+| `poker_solver_legacy_river` | `src/legacy/river_batch.cpp` | `RiverBatchSolver` for PSOL kind 2. Default ON. `poker_solver` does not link it. |
+| `poker_study` | `src/explorer/value_worker.cpp`, `checkpoint.cpp` | Checkpoints and the value worker. Links legacy river when that option is ON. |
+| `poker_equity` | `cmake/EquityTargets.cmake` | Equity. Depends on primitives only. |
+| `poker_solver_core` | interface | Alias of `poker_study` |
 
-Header-only pieces stay out of those libraries and are pulled in by the translation unit that includes them: `StreetGame`, `RiverGame`, and `CfrTrainer` (`include/game/`, `include/solver/trainer.hpp`).
+`StreetGame`, `RiverGame`, and `CfrTrainer` are header-only (`include/game/`, `include/solver/trainer.hpp`).
 
-## Headers to open first
+## Headers
 
-| Header | Why |
+| Header | Contents |
 | --- | --- |
-| `include/solver/street_batch.hpp` | Facade for the production solver: solve, memory report, inspect, action values, `checkdown_equity`. |
-| `include/solver/solve_types.hpp` | `Algorithm`, `SolveConfig`, `SolveStats`, checkpoint algorithm tags. |
-| `include/game/street_config.hpp` | Board, pot, stack, sizes, rake, ICM, incentives, `memory_mib`, `threads`. |
-| `include/game/street_config_text.hpp` | `street-config 1` parse and format. |
-| `include/game/street_game.hpp` | Reference enumerator behind `--reference`. |
-| `include/game/river_config.hpp` | River config that `river_solver` converts into a `StreetConfig`. |
-| `include/solver/trainer.hpp` | `CfrTrainer<Game>` for Kuhn, Leduc, and `--reference`. |
-| `include/solver/regret_matching.hpp` | Current strategy from cumulative regret. |
-| `include/solver/node_lock.hpp` | `FullNode` and `SelectedCombos` locks. |
-| `include/solver/tree_edit.hpp` | Force, remove, and add-size on a public path. |
-| `include/poker/card.hpp`, `hand_eval.hpp`, `range.hpp` | Card ids, hand values, range text. |
-| `include/poker/equity.hpp` | Standalone equity. |
-| `include/explorer/checkpoint.hpp` | `.psol` document. |
-| `include/explorer/session.hpp` | Study session held by the HTTP server. |
+| `include/solver/street_batch.hpp` | Solve, memory report, inspect, action values, `checkdown_equity` |
+| `include/solver/solve_types.hpp` | `Algorithm`, `SolveConfig`, `SolveStats`, algorithm tags |
+| `include/game/street_config.hpp` | Board, pot, stack, sizes, rake, ICM, incentives, `memory_mib`, `threads` |
+| `include/game/street_config_text.hpp` | `street-config 1` parse and format |
+| `include/game/street_game.hpp` | Enumerator for `--reference` |
+| `include/game/river_config.hpp` | River config converted to `StreetConfig` |
+| `include/solver/trainer.hpp` | `CfrTrainer<Game>` |
+| `include/solver/regret_matching.hpp` | Strategy from cumulative regret |
+| `include/solver/node_lock.hpp` | `FullNode` and `SelectedCombos` |
+| `include/solver/tree_edit.hpp` | Force, remove, add-size |
+| `include/poker/card.hpp`, `hand_eval.hpp`, `range.hpp` | Card ids, hand values, range text |
+| `include/poker/equity.hpp` | Equity |
+| `include/explorer/checkpoint.hpp` | `.psol` |
+| `include/explorer/session.hpp` | HTTP session |
 
 ## `src/solver/postflop/`
 
-`street_batch.cpp` is the public method shell. The private `Engine` is split as follows (`docs/ARCHITECTURE.md`):
+`street_batch.cpp` is the public wrapper. `docs/ARCHITECTURE.md` splits the private `Engine` like this:
 
-| File | Responsibility |
+| File | Role |
 | --- | --- |
-| `engine.hpp` | Private `Engine` declaration. |
-| `tree.cpp` | Public betting tree, deals, slot plan. |
-| `tables.cpp` | Compact indexing, table allocation, training-state I/O. |
-| `showdown.cpp` | Rank caches, blockers, terminal values. |
-| `traversal.cpp` | `frozen_walk` and sequential deal CFR. |
-| `algorithms/cfr_plus.hpp` | One CFR+ iteration. Read this before the other schedules. |
-| `algorithms/vanilla_cfr.hpp` | Vanilla schedule. |
-| `algorithms/dcfr.hpp` | DCFR schedule. The discount formula itself is `include/solver/dcfr.hpp`. |
-| `algorithms/pcfr_plus.hpp` | PCFR+ schedule. |
-| `schedules.cpp` | Dispatch, including which algorithms require `--frozen`. |
-| `evaluation.cpp` | Profile utility, best response, NashConv. |
-| `inspection.cpp` | Node inspect, action values, reaches, runouts. |
-| `execution.cpp` | Worker threads and slot passes (freeze, floor, discount). |
+| `engine.hpp` | `Engine` declaration |
+| `tree.cpp` | Public tree, deals, slot plan |
+| `tables.cpp` | Indexing, allocation, training-state I/O |
+| `showdown.cpp` | Ranks, blockers, terminal values |
+| `traversal.cpp` | `frozen_walk`, per-deal CFR |
+| `algorithms/cfr_plus.hpp` | One CFR+ iteration |
+| `algorithms/vanilla_cfr.hpp` | Vanilla schedule |
+| `algorithms/dcfr.hpp` | DCFR schedule. Formula in `include/solver/dcfr.hpp`. |
+| `algorithms/pcfr_plus.hpp` | PCFR+ schedule |
+| `schedules.cpp` | Dispatch. Records which algorithms require `--frozen`. |
+| `evaluation.cpp` | Average strategy, best response, NashConv |
+| `inspection.cpp` | Node inspect, action values, reaches, runouts |
+| `execution.cpp` | Workers and slot passes (freeze, floor, discount) |
 
-## Process entry points
+## Entry points
 
-| Binary | Source | What it does |
+| Binary | Source | Role |
 | --- | --- | --- |
-| `street_solver` | `src/cli/street_main.cpp` | Flop, turn, or river on `StreetBatchSolver`. `--reference` uses `StreetGame`. |
-| `river_solver` | `src/cli/river_main.cpp` | Five-card CLI. Maps the river config onto the street path. |
-| `explorer` | `src/cli/explorer_main.cpp`, `src/explorer/server_*.cpp`, `equity_jobs.cpp`, `equity_http.cpp` | HTTP server. Default bind `127.0.0.1:8765`. Built only when the legacy-river option is ON. |
-| `equity_calculator` | `src/cli/equity_main.cpp` | Equity CLI. |
-| `kuhn_solver` | `src/cli/kuhn_main.cpp` | Kuhn. Reference option only. |
-| `leduc_solver` | `src/cli/leduc_main.cpp` | Leduc. Reference option only. |
+| `street_solver` | `src/cli/street_main.cpp` | Flop, turn, or river. `--reference` uses `StreetGame`. |
+| `river_solver` | `src/cli/river_main.cpp` | Five-card CLI onto the street path |
+| `explorer` | `src/cli/explorer_main.cpp`, `src/explorer/server_*.cpp`, `equity_jobs.cpp`, `equity_http.cpp` | HTTP server, default `127.0.0.1:8765`. Requires the legacy-river option. |
+| `equity_calculator` | `src/cli/equity_main.cpp` | Equity CLI |
+| `kuhn_solver` | `src/cli/kuhn_main.cpp` | Kuhn. Reference option. |
+| `leduc_solver` | `src/cli/leduc_main.cpp` | Leduc. Reference option. |
 
-Study UI: `desktop/src/main.tsx`. The typed HTTP client is `desktop/src/engine/client.ts`. The Windows shell is `desktop/src-tauri/src/main.rs`, which starts the explorer sidecar. Packaging notes are in `docs/DESKTOP_UI.md`.
+Study UI: `desktop/src/main.tsx`. HTTP client: `desktop/src/engine/client.ts`. Windows shell: `desktop/src-tauri/src/main.rs`. Packaging: `docs/DESKTOP_UI.md`.
 
-## Config assets
+## Configs
 
 | Path | Contents |
 | --- | --- |
 | `configs/street_default.txt` | Default turn spot. First line `street-config 1`. |
-| `configs/river_default.json` | Default river spot (`AA` vs `KK` on `Ah Kd 7c 4s 2h`). |
-| `configs/kuhn_default.json` | Kuhn trainer note. The CLI flags still control the run. |
-| `configs/templates/` | Street-config templates. `GET /api/templates` lists filename stems. Override the directory with `POKER_SOLVER_TEMPLATES`. |
-| `configs/ranges/` | Named range strings, including `open/`, `defend/`, and `draw/`. `GET /api/ranges`. Override with `POKER_SOLVER_RANGES`. |
-| `configs/range-profiles/` | Catalogue the Study client imports directly. There is no copy under `desktop/`. |
+| `configs/river_default.json` | Default river spot. `AA` vs `KK` on `Ah Kd 7c 4s 2h`. |
+| `configs/kuhn_default.json` | Kuhn note. CLI flags still set the run. |
+| `configs/templates/` | `street-config 1` templates. `GET /api/templates`. Override with `POKER_SOLVER_TEMPLATES`. |
+| `configs/ranges/` | Range strings, including `open/`, `defend/`, `draw/`. `GET /api/ranges`. Override with `POKER_SOLVER_RANGES`. |
+| `configs/range-profiles/` | Catalogue imported by the Study client. No copy under `desktop/`. |
 
-## Tests that pin the engine
+## Tests
 
-| File | What it locks |
+| File | Covers |
 | --- | --- |
-| `tests/unit/test_streets.cpp` | Street tree, including five-card agreement with `RiverGame`. |
-| `tests/unit/test_river.cpp` | River toy equilibrium (aces or fives versus kings). |
-| `tests/unit/test_cfr.cpp`, `test_kuhn.cpp`, `test_leduc.cpp` | `CfrTrainer` on the reference games. Compiled only with the reference option. |
-| `tests/unit/test_nashconv.cpp` | NashConv. |
-| `tests/unit/test_dcfr.cpp`, `test_pcfr.cpp` | DCFR and PCFR+. |
-| `tests/unit/test_node_lock.cpp`, `test_lock_apply.cpp` | Locks. |
-| `tests/unit/test_tree_edit.cpp` | Tree edits. |
-| `tests/unit/test_budget.cpp` | The mebibyte budget. |
-| `tests/unit/test_rake.cpp`, `test_icm.cpp`, `test_incentives.cpp` | Optional payoffs, including solve tests for ICM and incentives. |
-| `tests/unit/test_checkpoint.cpp` | `.psol` round trip. |
-| `tests/unit/test_explorer_http.cpp`, `test_explorer_workflow.cpp` | HTTP API. The workflow test spawns `explorer`. |
-| `tests/equity/` | Equity library and the equity CLI. |
+| `tests/unit/test_streets.cpp` | Street tree, including five-card match to `RiverGame` |
+| `tests/unit/test_river.cpp` | Aces or fives versus kings |
+| `tests/unit/test_cfr.cpp`, `test_kuhn.cpp`, `test_leduc.cpp` | `CfrTrainer`. Reference option only. |
+| `tests/unit/test_nashconv.cpp` | NashConv |
+| `tests/unit/test_dcfr.cpp`, `test_pcfr.cpp` | DCFR and PCFR+ |
+| `tests/unit/test_node_lock.cpp`, `test_lock_apply.cpp` | Locks |
+| `tests/unit/test_tree_edit.cpp` | Tree edits |
+| `tests/unit/test_budget.cpp` | `memory_mib` |
+| `tests/unit/test_rake.cpp`, `test_icm.cpp`, `test_incentives.cpp` | Rake, ICM, incentives |
+| `tests/unit/test_checkpoint.cpp` | `.psol` round trip |
+| `tests/unit/test_explorer_http.cpp`, `test_explorer_workflow.cpp` | HTTP. Workflow test starts `explorer`. |
+| `tests/equity/` | Equity library and CLI |
+| `tests/harness.hpp` | Shared unit harness |
+| `tests/legacy_ui/browse.test.js` | Fallback page |
 
-`tests/harness.hpp` is shared by the unit suites. `tests/legacy_ui/browse.test.js` covers the fallback page.
+## Docs
 
-## Docs map
-
-Start at `docs/ARCHITECTURE.md` (modules and schedules), then `docs/STREETS.md` (the tree and the CLI) and `docs/MATHEMATICS.md` (regret matching, NashConv, action values). Card and range encoding is `docs/HOLDEM.md`. The five-card CLI is `docs/RIVER.md`. Equity is `docs/EQUITY.md`. The HTTP server is `docs/EXPLORER.md`. The UI is `docs/DESKTOP_UI.md`.
+`docs/ARCHITECTURE.md` for modules. `docs/STREETS.md` for the tree and CLI. `docs/MATHEMATICS.md` for regret matching, NashConv, and action values. `docs/HOLDEM.md` for cards and ranges. `docs/RIVER.md` for the five-card CLI. `docs/EQUITY.md` for equity. `docs/EXPLORER.md` for HTTP. `docs/DESKTOP_UI.md` for the UI.
