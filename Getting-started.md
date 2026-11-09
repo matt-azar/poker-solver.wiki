@@ -5,7 +5,7 @@ Build the C++ engine, run one solve, then optionally open the Study UI. Commands
 ## Requirements
 
 - CMake 3.16 or newer
-- A C++20 compiler: GCC 10+ or Clang 11+ on Linux and WSL2; Visual Studio 2019+ or MinGW-w64 GCC on Windows
+- A C++20 compiler. GCC 10+ or Clang 11+ on Linux and WSL2. Visual Studio 2019+ or MinGW-w64 GCC on Windows.
 - Node.js 22 or newer, only if you develop or package `desktop/`
 
 The solver does not need Python or a third-party C++ library.
@@ -60,7 +60,7 @@ With no arguments, `street_solver` solves the turn spot hard-coded in `src/cli/s
 | OOP / IP | `AhAd` / `2c3d` |
 | OOP bet | pot (`1`) |
 | All-in switch | off |
-| `max_raises` | 1 (facing raises; the opening bet does not count) |
+| `max_raises` | 1. Counts facing raises. The opening bet does not count. |
 | Algorithm / iterations | CFR+, 400 |
 
 `configs/street_default.txt` is that spot as a `street-config 1` document (`3d2c` is the same combo as `2c3d`). Iterations and the algorithm stay on the command line. `--config` does not set them, so both of these run 400 iterations of CFR+ unless you pass `--iterations` or `--algorithm`:
@@ -89,7 +89,7 @@ The process prints `phase: start`, then construction, cache init, training, and 
 - `player0_expected_utility` — out-of-position expected chips under the average strategy
 - `nash_gap` — NashConv
 - `accuracy` — NashConv / 2
-- `deterministic: yes (runouts enumerated; no RNG)`
+- `deterministic: yes`. Runouts are enumerated. There is no RNG.
 - `abstraction: fixed bet sizes, not every legal chip amount`
 
 `--help` prints the flag list and exits 0. Unknown flags exit 2. `--config -` reads a `street-config 1` document from stdin. Flags after `--config` override fields from the file.
@@ -115,7 +115,7 @@ The process prints `phase: start`, then construction, cache init, training, and 
 ./build/street_solver --config configs/street_default.txt --iterations 40 --report report.txt
 ```
 
-`--report FILE` (or `-` for stdout) writes a `strategy-report 1` document: board, pot, stack, algorithm, iterations, Nash gap, and one `root-action` line per legal root action. On the public tree those probabilities are the reach-weighted mix across the acting player's hands. The file is a script-facing summary, not a job queue (`include/solver/strategy_report.hpp`).
+`--report FILE` (or `-` for stdout) writes a `strategy-report 1` document: board, pot, stack, algorithm, iterations, Nash gap, and one `root-action` line per legal root action. On the public tree those probabilities are the reach-weighted mix across the acting player's hands. The file is a script-facing summary (`include/solver/strategy_report.hpp`).
 
 ### Memory plan
 
@@ -123,7 +123,7 @@ The process prints `phase: start`, then construction, cache init, training, and 
 ./build/street_solver --config configs/street_default.txt --plan-memory
 ```
 
-This prints `estimated_peak_bytes`, the budget, deal and infoset counts, and `fits_budget`. It does not train. The estimate is a labeled plan. It is not the measured engine heap and it is not process RSS.
+This prints `estimated_peak_bytes`, the budget, deal and infoset counts, and `fits_budget`. It does not train. `estimated_peak_bytes` is the labeled plan from construction.
 
 ## Check-down equity
 
@@ -134,7 +134,7 @@ This prints `estimated_peak_bytes`, the budget, deal and infoset counts, and `fi
   --ip "AhAc:1,2c3d:1e-18"
 ```
 
-The result is a fraction of the pot won at showdown if the hands check it down. It is a different number from chip EV. Raise or lower the work ceiling with `--max-pair-runouts` or `POKER_EQUITY_MAX_PAIR_RUNOUTS`. The library default admits a full-range river and rejects a full-range turn (`docs/EQUITY.md`).
+The result is the fraction of the pot won at showdown if the hands check it down. Raise or lower the work ceiling with `--max-pair-runouts` or `POKER_EQUITY_MAX_PAIR_RUNOUTS`. The library default admits a full-range river and rejects a full-range turn (`docs/EQUITY.md`).
 
 ## Study UI
 

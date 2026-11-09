@@ -34,7 +34,7 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **Information set (infoset).** What the acting player knows: their own hand, the cards already dealt, and the public line. The opponent's hole cards are not part of it. Two IP hands that share the OOP hand share the OOP player's information set on that line.
 
-**Slot.** The stored row for one (public node, legal runout, supported hand). One-action decisions have no slot; their probability is 1.
+**Slot.** The stored row for one (public node, legal runout, supported hand). One-action decisions have no slot. Their probability is 1.
 
 **Action.** A local index at a decision: check, bet a listed size, fold, call, raise a listed size, all-in. At most 8 actions are legal at one decision.
 
@@ -42,7 +42,7 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **Pot and stack.** Chip amounts. Internally, tenths of a chip. The pot is dead money already posted in equal shares. The stack is the chips each player still has behind at the start of the solve. Both players share one stack figure in `StreetConfig`.
 
-**Max raises.** Cap on facing raises on a street. The opening bet does not count. `0` means bets are allowed and raises are not. Check-only trees use an empty or explicit-empty bet list, not this cap.
+**Max raises.** Cap on facing raises on a street. The opening bet does not count. `0` means bets are allowed and raises are forbidden. Check-only trees use an empty bet list or the explicit-empty token `-`.
 
 **All-in switch.** `allow_all_in`. When it is off, a listed size that does not fit the remaining stack is dropped. The token `a` still adds all-in.
 
@@ -54,7 +54,7 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **Tree edit.** A `TreeEditSet` line that changes one public path before training: `force`, `remove`, or `add-size`. Study's Build Preview tree writes these into the solve draft.
 
-**Abstraction.** The sense printed by `street_solver`: the tree uses the sizes you listed, not every legal chip amount. Hands are not grouped into buckets.
+**Abstraction.** The tree uses the sizes you listed. Hands stay unbucketed. `street_solver` prints that line at the end of a solve.
 
 **Reference enumerator.** `StreetGame` walked by `CfrTrainer`, selected with `--reference`. Same extensive-game rules, a different implementation, used to check the batch solver. It refuses trees above 200,000 terminals.
 
@@ -80,11 +80,11 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **PCFR+.** Predictive CFR+. Regret matching sees cumulative regret plus `m`, the instantaneous counterfactual regret from the previous pass. Cold start sets `m` to 0. The CFR+ floor still runs after the pass. CLI: `--algorithm pcfr_plus` and `--frozen` on `street_solver`. A `.psol` payload version 3 can store `m`. Versions 1 and 2 reload it as a cold start.
 
-**Average strategy.** The strategy the solver reports and evaluates. It is the reach-weighted (and, for CFR+, iteration-weighted) mixture of the iterates, not the last iterate. Own-reach means the weight is the acting player's probability of arriving at the information set.
+**Average strategy.** The strategy the solver reports and evaluates. It is the reach-weighted mixture of the iterates. CFR+ also multiplies by the iteration index. Own-reach means the weight is the acting player's probability of arriving at the information set.
 
 **Reach.** The probability of arriving at a node, multiplying strategy probabilities and chance probabilities along the path. Opponent-and-chance reach weights counterfactual regret. The acting player's reach weights the average strategy.
 
-**Node lock.** A constraint applied after regret matching, for as long as training runs with that lock set. `FullNode` writes one probability row onto every combo at the public node. `SelectedCombos` writes it only onto listed combo indexes. A row of zeros is rejected. An absent lock is unlocked. A lock that puts probability 0 on an action is a real constraint, not an unlock (`include/solver/node_lock.hpp`).
+**Node lock.** A constraint applied after regret matching, for as long as training runs with that lock set. `FullNode` writes one probability row onto every combo at the public node. `SelectedCombos` writes it only onto listed combo indexes. A row of zeros is rejected. Deleting the lock unlocks the node. A saved lock may set an action probability to 0 (`include/solver/node_lock.hpp`).
 
 **Strategy edit.** A session overlay that rewrites the prepared average for browsing and EV. It does not constrain the next CFR update. Continue and resolve-locked discard it. It is not saved in the `.psol` (`include/solver/strategy_edit.hpp`).
 
@@ -94,15 +94,15 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **Best response (BR).** The strategy that maximizes one player's payoff when the opponent's average strategy is held fixed. Exact on the solved tree. Ties take the lower action index. Computed from the deepest information set back to the root.
 
-**Nash gap, NashConv.** The sum of the two unilateral gains: how much player 0 gains by best-responding, plus how much player 1 gains by best-responding. Printed as `nash_gap`. Under zero-sum chips this equals `u0(BR0) + u1(BR1)`. With rake, ICM, or incentives, use the sum of gains from `EvaluationResult`, not that chip identity. Zero means neither seat has a profitable deviation on this tree.
+**Nash gap, NashConv.** The sum of the two unilateral gains: how much player 0 gains by best-responding, plus how much player 1 gains by best-responding. Printed as `nash_gap`. Under zero-sum chips this equals `u0(BR0) + u1(BR1)`. With rake, ICM, or incentives, read the sum of gains from `EvaluationResult`. Zero means neither seat has a profitable deviation on this tree.
 
 **Accuracy.** NashConv / 2. This is the exploitability number the CLI and the `--accuracy` stop use. `accuracy_fraction_of_pot` divides Accuracy by the pot in chips. Do not divide the Nash gap by the pot and call that Accuracy.
 
 **Chip EV.** Expected net chips under the average strategy, root-centered, including investments already in the pot. `player0_expected_utility` is OOP's chip EV when the payoff model is plain chips.
 
-**Conditional action value.** For one hand at one decision, the expected utility of forcing a legal action once and following the average strategy afterward. A legal action with probability 0 still has a value. This is not a best response. Study can show it in local chips (fold displayed as 0) or in the root-centered number.
+**Conditional action value.** For one hand at one decision, the expected utility of forcing a legal action once and following the average strategy afterward. A legal action with probability 0 still has a value. Later decisions follow the stored average. Study can show it in local chips (fold displayed as 0) or in the root-centered number.
 
-**Check-down equity.** Expected fraction of the pot won at showdown, tie worth one half, if no further betting is modeled. Units are a fraction in `[0, 1]`. `equity_calculator` computes it by enumerating boards. Study's node equity uses `StreetBatchSolver::checkdown_equity` and the cached rank tables. Either way it is not chip EV.
+**Check-down equity.** Expected fraction of the pot won at showdown, tie worth one half, if no further betting is modeled. Units are a fraction in `[0, 1]`. `equity_calculator` computes it by enumerating boards. Study's node equity uses `StreetBatchSolver::checkdown_equity` and the cached rank tables.
 
 **Pair-runout.** One legal private-hand pair times one board completion, the work unit of the standalone equity enumerator. `kDefaultMaxPairRunouts` is 1,100,000, enough for a full-range river and not enough for a full-range turn.
 
@@ -114,6 +114,6 @@ Words this repository uses, in the sense the code uses them. The hold'em solver 
 
 **Solution id / job id.** Explorer names published solutions `sN` and jobs `jN`. A new solve expires the previous solution id. Continue keeps the same solution id and trains more iterations from the stored regrets.
 
-**`memory_mib`.** Engine allocation budget in mebibytes (1,048,576 bytes each). Default 1024. This is the solver's own charge counter, not the operating system's resident set size.
+**`memory_mib`.** Engine allocation budget in mebibytes (1,048,576 bytes each). Default 1024. It counts bytes the engine requests from its allocator.
 
 **Sample.** Explorer's progress chunk. `samples` (default 5, clamped to 1–20) is how many eval points the UI asks for across the requested iterations. The street CLI's `--eval-every` is a different knob: it sets how often Accuracy is measured while a threshold is armed.

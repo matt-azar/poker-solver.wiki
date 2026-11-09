@@ -25,7 +25,7 @@ With rake at zero the game is zero-sum, so player 1's chips are the negation of 
 | Malmuth-Harville ICM | `--icm-stacks`, `--icm-payouts` | `include/solver/icm.hpp` |
 | Action-label incentives | `--incentive`, `--edge-tag` | `include/solver/incentives.hpp` |
 
-When any of those is on, the Nash gap is still the sum of unilateral gains, and it is no longer "chip EV of a best response plus chip EV of the other best response". Production evaluation uses `EvaluationResult` (`include/solver/evaluation.hpp`).
+When any of those is on, the Nash gap is the sum of unilateral gains from `EvaluationResult` (`include/solver/evaluation.hpp`).
 
 ## One public tree
 
@@ -80,7 +80,7 @@ Other rules that shape the tree:
 
 1. **Parse.** `street_solver` fills a `StreetConfig`. `--config` reads `street-config 1` through `parse_street_config` (`include/game/street_config_text.hpp`). `river_solver` maps JSON or river flags with `street_config_from_river`.
 2. **Build the public tree.** `src/solver/postflop/tree.cpp` creates betting nodes, chance nodes, terminals, and the deal list. `--plan-memory` stops here, after `plan_street_memory` (`include/solver/memory_plan.hpp`) records `estimated_peak_bytes`, and before deals, slot indexes, and regret tables are allocated.
-3. **Index slots.** `src/solver/postflop/tables.cpp` keys storage by public node, legal runout (an off-board card or an ordered pair), and supported hand. It is not a dense `52×52×hands` table. A decision with exactly one legal action is implicit probability 1: it counts as an infoset and it allocates no regret row. Each stored slot is 12 bytes.
+3. **Index slots.** `src/solver/postflop/tables.cpp` keys storage by public node, legal runout (an off-board card or an ordered pair), and supported hand. A decision with exactly one legal action has probability 1. It counts as an infoset and allocates no regret row. Each stored slot is 12 bytes.
 4. **Cache showdown.** `src/solver/postflop/showdown.cpp` fills rank and blocker tables before the first pass. The CLI prints that as `phase: cache_init`. The rank cache is allocated up front so a training pass does not allocate it.
 5. **Train.** `src/solver/postflop/schedules.cpp` picks a schedule header under `src/solver/postflop/algorithms/`. The walk is `frozen_walk` or per-deal `cfr_deal` in `src/solver/postflop/traversal.cpp`. The current strategy is regret matching (`src/solver/regret_matching.cpp`). If `SolveConfig::locks` is set, `apply_lock_to_strategy` replaces the matched row after regret matching (`include/solver/node_lock.hpp`).
 6. **Evaluate.** `src/solver/postflop/evaluation.cpp` plays both average strategies for the profile value, then an exact best response for each player. Best response walks deepest information set first and keeps the lower action index on a tie (`include/solver/best_response.hpp`). It is exact on the tree that was solved.
@@ -96,8 +96,8 @@ Regret, strategy-sum, and one shared sigma workspace are `float` (`TableScalar`,
 | --- | --- | --- |
 | `cfr_plus` | `street_solver`, `river_solver`, `kuhn_solver`, `leduc_solver` | Alternating passes. Freeze regret matching, add counterfactual regret for one player, then floor that player's cumulative regret at 0. The other player's table is unchanged. The average is weighted by the iteration index and by the acting player's reach. Schedule: `src/solver/postflop/algorithms/cfr_plus.hpp`. |
 | `vanilla` | same CLIs | One traversal updates both players. Regrets stay signed. The average weight is reach, with the iteration index replaced by 1. |
-| `dcfr` | `street_solver --frozen`, or `--reference`. Not a `river_solver` flag. | Alternating frozen passes. Regrets stay signed and are discounted after the updating player's pass. Default is DCFR(1.5, 0, 2): positive regrets multiply by `t^1.5/(t^1.5+1)`, non-positive regrets by `1/2`, average weight `t^2` (`include/solver/dcfr.hpp`). `--dcfr-alpha`, `--dcfr-beta`, and `--dcfr-gamma` override the triple and require `--algorithm dcfr`. |
-| `pcfr_plus` | `street_solver --frozen`, or `--reference`. Not a `river_solver` flag. | Predictive CFR+. Regret matching uses cumulative regret plus the previous pass's instantaneous counterfactual regret `m`. Cold start is `m = 0`. The CFR+ floor runs after the pass. The average uses the iteration index. Notes: `include/solver/pcfr.hpp`. |
+| `dcfr` | `street_solver --frozen`, or `--reference` | Alternating frozen passes. Regrets stay signed and are discounted after the updating player's pass. Default is DCFR(1.5, 0, 2): positive regrets multiply by `t^1.5/(t^1.5+1)`, non-positive regrets by `1/2`, average weight `t^2` (`include/solver/dcfr.hpp`). `--dcfr-alpha`, `--dcfr-beta`, and `--dcfr-gamma` override the triple and require `--algorithm dcfr`. |
+| `pcfr_plus` | `street_solver --frozen`, or `--reference` | Predictive CFR+. Regret matching uses cumulative regret plus the previous pass's instantaneous counterfactual regret `m`. Cold start is `m = 0`. The CFR+ floor runs after the pass. The average uses the iteration index. Notes: `include/solver/pcfr.hpp`. |
 | `linear` or `linear_cfr` | `kuhn_solver` only | The new regret and the average contribution are both multiplied by the iteration index. Regrets are not floored. Both players update in one traversal. The street schedules do not implement it. |
 
 `schedules.cpp` is the gate. On the public tree without `--frozen`, only vanilla CFR and CFR+ run. DCFR and PCFR+ throw unless the pass is frozen (or you are on `--reference`, which uses `CfrTrainer`). The frozen pass implements vanilla, CFR+, DCFR, and PCFR+.
@@ -120,13 +120,13 @@ Average-strategy action values on a cold flop reuse that same first-card split (
 
 - `max_iterations` — the cap. `street_solver` defaults to 400. `river_solver` defaults to 500.
 - `accuracy_threshold` — stop when Accuracy, in chips, is at or below this value. Negative means off. On `street_solver`, `--accuracy 0.05` means Accuracy / pot ≤ 0.05. A trailing `chips` uses absolute chips. The street CLI checks every 20 iterations unless you pass `--eval-every`. The library default for `eval_every` is 1.
-- `max_wall_seconds` — `--time-limit SECONDS` stops at the next finished iteration. The solvers print `time_limit_reached: 1` when the clock caused the stop. Accuracy and the time limit can both be set; whichever hits first ends the run.
+- `max_wall_seconds` — `--time-limit SECONDS` stops at the next finished iteration. The solvers print `time_limit_reached: 1` when the clock caused the stop. Accuracy and the time limit can both be set. Whichever hits first ends the run.
 
 Runtime reported by `solve` is the regret-update loop, including the accuracy checks that end the run early.
 
 ## Numbers the code checks
 
-These are recorded in the repo docs and tests. They are properties of specific trees, not of a generic full no-limit game.
+These are recorded in the repo docs and tests. Each number belongs to the tree named with it.
 
 - Check-down on `Kh Kd 7c 4s`, `AhAd` versus `2c3d`, is +50 for OOP. With one pot-sized all-in and no raises, CFR+ at 400 iterations reached `50.0016209123` with Nash gap `0.00187032418952` (`docs/STREETS.md`). The no-argument `street_solver` spot is that board and those hands, with `max_raises` 1, so it is a different tree from the "no raises" check.
 - Check-only on flop `Ah Kd 7c`, queens versus jacks, matches the average over 1,980 runouts: `41.6161616162`, Nash gap 0 (`docs/STREETS.md`).
@@ -137,7 +137,7 @@ These are recorded in the repo docs and tests. They are properties of specific t
 
 After training, a node query can force one action and then follow the stored average. That conditional value is defined when some compatible opponent reach remains. The query does not invent a uniform opponent for a hand with no compatible mass. Hero's own strategic reach can be zero and the counterfactual value can still be defined. The formula is in `docs/MATHEMATICS.md`. Folding's root-centered value includes chips already invested. Study displays a local basis by default (fold shows as 0) and can switch to the root-centered number.
 
-Check-down equity is the expected fraction of the pot won at showdown, with a tie worth one half. It is not chip EV and it does not read the betting strategy as a training target.
+Check-down equity is the expected fraction of the pot won at showdown, with a tie worth one half.
 
 - `equity_calculator` and `poker::holdem::showdown_equity` enumerate board completions pair by pair (`include/poker/equity.hpp`).
 - Study's node `/equity` calls `StreetBatchSolver::checkdown_equity`: the node's reaching weights and the solver's cached rank tables. On a flop it averages one representative per unordered completion. The docs state that this matches `showdown_equity` on those reaches (`docs/EQUITY.md`).

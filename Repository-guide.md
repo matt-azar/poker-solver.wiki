@@ -19,7 +19,7 @@ Where to look in [matt-azar/poker-solver](https://github.com/matt-azar/poker-sol
 | `CMakeLists.txt` | Library boundaries and executables. Project version `0.1.0`. |
 | `LICENSE` | No public license is granted. |
 
-`docs/ai-context/` holds the text packs the Study assistant imports. Those packs are model-facing notes, not the engine.
+`docs/ai-context/` holds the text packs the Study assistant imports.
 
 ## CMake libraries
 
