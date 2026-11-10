@@ -1,35 +1,20 @@
-# Locks and saves
+## Lock an opponent tendency
 
-## Node lock
+Suppose BB calls every `A8s` on the turn in the [[Build a spot]] example. See how BTN bets when that response is fixed.
 
-A lock forces frequencies at one decision. The solver then trains again under that constraint.
+1. Save the original solve with **File → Save solution…**.
+2. Follow **Check → Bet 50** to BB’s decision. Open **Tree → Node locking…**.
+3. Choose **Selected combos** and select `A8s`. Set Call to `1` and Fold to `0`. Frequencies for the selected combos must sum to 1. Choose **Save & Close**.
+4. Run **Solve → Resolve locked**. Return to BTN’s turn decision and open **Compare**. The **|Δ| max** sort puts the biggest frequency changes first. In the example, locking the calls costs BB about 0.8 chips of root EV.
 
-Open it from **Tree → Node locking**. Paint the grid or move the sliders. **Save & Close** stores the lock.
+**Full node** applies one mix to every combo at the decision. To free a combo or a node again, use **Unlock selected** or **Unlock node**. Resolve again to study the revised constraints.
 
-A lock can cover every combo at the node, or only the combos you select. The frequencies must sum to 100%. A row that is all zeros is rejected. Setting one action to 0% is a real lock. To remove the lock, delete it.
+A locked resolve starts from scratch by default. **Warm-start from current strategy** carries over training state. Compare uses the previous in-session revision as the baseline. Save the new solve under a separate filename if you want to keep both.
 
-**Resolve locked** solves again with the locks in place. The solve you had stays available as the baseline, and the new solve gets its own place in the file list. By default the new solve starts from scratch. Warm start keeps the current regrets and adds more iterations under the locks.
+## Try a mix without solving again
 
-## Strategy edit
+Use **Tree → Open strategy editor** to change the mix used for browsing and EV. Clear the edit to get the trained mix back. These edits last for the session and are cleared when you continue or resolve. Use a node lock if you want the solver to adapt around a fixed strategy.
 
-The strategy editor changes the frequencies you are looking at, so EV and the matrix match the mix you typed. It does not change training.
+## Reopen and continue
 
-Continue, and Resolve locked, both drop strategy edits. The edits are not written into the save file. Clearing an edit restores the trained average.
-
-## Save
-
-**Save** writes a `.psol` file. **Open** loads one. The file keeps the spot, the regrets, and the locks, so Continue resumes the same run.
-
-The app keeps the 10 most recent files. A path that no longer exists drops off the list. Reopening one uses the same checks as Open.
-
-## Compare
-
-Compare takes two saved solves and one decision. It shows root EV and the accuracy gap for each, then the strategy of each hand and the difference. Locked hands are marked.
-
-## Assistant
-
-**Assistant** in the menu bar answers questions and can fill in a Build draft.
-
-It needs an OpenAI key in the app. You must set a pot type. If you leave rake blank, the draft uses chip EV with no rake. If you leave the stack blank, the draft uses 100 big blinds.
-
-The draft can come from the range catalogue, from a generated range, or from a blend of nearby saved ranges. If the draft conflicts with what is already on Build, you apply it yourself.
+**File → Save solution…** writes a `.psol` with the spot, trained state, and locks. Open it with **File → Open solution…** or from **Library → Recent solutions**. Choose **Continue** to add iterations to the saved solve.

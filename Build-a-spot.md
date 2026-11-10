@@ -1,70 +1,52 @@
-# Build a spot
+Open **Build**. Use three board cards to start on the flop, four for the turn, or five for the river. **Pot** is the amount in the middle before anyone acts on that street. **Stack** is the effective stack behind. Use the same units for both.
 
-Open **Build** in Holdem Study. Enter the hand, then press Solve.
+Put the player who acts first in **OOP**. For a turn solve after a flop bet and call, give the bettor a betting range and the caller a calling range. The solve starts from those ranges.
 
-## The hand
+## Run a turn spot
 
-| Field | What to enter |
+Use this small tree to study BB’s defense against a half-pot turn bet and BTN’s follow-up on the river. The ranges are simplified for the example.
+
+| Build field | Input |
 | --- | --- |
-| Board | 3, 4, or 5 cards. Example: `Ah Kd 7c`. |
-| Pot | Chips already in the middle. |
-| Stack | Chips behind for each player. Both players use this stack. |
-| OOP range | The out-of-position range. OOP acts first. |
-| IP range | The in-position range. |
+| Board | `Ks 8h 4s 2d` |
+| Pot / Stack | `100` / `300` |
+| OOP range (BB) | `KQ,KJ,88,44,A8s,AsJs,AsTs,76s` |
+| IP range (BTN) | `AA,AK,KQ,KK,88,44,AsQs,AsJs,QJs,JTs` |
+| Turn IP bets | `50` |
+| River IP bets | `75` |
+| Max raises / Iterations | `0` / `200` |
 
-Range text accepts `AA`, `AKs`, `AKo`, `AK`, `QQ+`, `22-77`, `ATs+`, and a single combo such as `AhKd`. A weight is `:0.5` after the hand. The last weight you set on a combo is the one that is kept.
+Use **Show range text** to paste each range. Clear the other bet, raise, and donk boxes. Leave **Accuracy** and **Time limit** blank for the example. Open **Preview tree** and confirm OOP starts with Check and IP can bet 50 chips. Choose **Solve → Solve**, then open **Study**. Follow **Check → Bet 50** to see BB’s response.
 
-You can also paint the 13×13 grid. The weight slider is the weight for the next paint. Click a cell that already has that weight to clear it. Drag to paint. Board cards are grey and cannot be selected.
+## Enter ranges
 
-**Range catalogue** imports a JSON range pack. Saved ranges in the catalogue can be edited in the app. **Swap** exchanges OOP and IP.
+Paint the grid, pick a chart from **Catalogue**, or paste range text. `KQs:0.5` gives each available suited combo half weight. To set one combo separately, put it later in the list, as in `KQs:0.5,KcQc:1`. Board cards are removed from the playable range.
 
-## Sizes
+## Enter sizes
 
-Build writes sizes as percents of the pot. `50` is half pot. `100` is pot.
-
-| Entry | Result |
+| Input | Action |
 | --- | --- |
-| A number | Percent of the pot. |
-| Empty bet box | Check only. |
-| Empty raise box | Use that street's bet sizes. |
-| `-` | No raises. |
-| `e`, `2e`, `3e` | Split the stack behind into that many equal bets over the streets left, including this one. On the river, `e` is all-in. |
+| `33, 75` | 33% pot and 75% pot. |
+| `20c` | 20 chips. |
+| `2.5x` | Raise to 2.5 times the opponent’s total on this street. Use this in a raise box. |
+| `e` | Geometric sizing over the streets left. On the river, this is all-in. |
 | `a` | Add all-in. |
-| `20c` | Bet 20 chips. |
-| `2.5x` | Raise to 2.5 times what the opponent has put in on this street. |
+| Blank or `-` | Skip this bet, raise, or donk option. |
 
-Each street has its own bet, raise, and donk fields. A donk size is used when IP bet or raised the previous street and OOP is first to act. The flop has no donk.
+A percentage raise applies to the pot after the call. If IP bets 50 into 100, a `50` raise calls 50, then adds 100. The raise is to 150.
 
-Other switches, all optional:
+Use **Turn donk** or **River donk** for OOP leads after IP was aggressive on the previous street of the tree. If the solve starts on the turn or river, put any opening lead in that street’s **OOP bets** box.
 
-- All-in threshold. A size that commits more than this fraction of the starting stack becomes all-in, when all-ins are allowed.
-- Pot cap of 1. A larger bet or raise is cut down to the pot.
-- No 3-bet. After a bet and a raise, the next player can only call or fold.
-- Max raises. Counts raises you face. The first bet of a street does not count. `0` allows bets and forbids raises.
-- Rake. A fraction of the pot at showdown or fold, with an optional chip cap. Leave both at 0 for no rake.
-- Accuracy stop. The run stops when accuracy is at or below this fraction of the pot.
-- Time limit. Seconds. The run stops after the current pass finishes.
+**Max raises** counts raises after the opening bet. Set it to 1 for a bet and one raise. **Preview tree** shows the actions the solver will use, including size merges, stack caps, and tree edits. Use **Force**, **Remove**, or **Add size** there to change a specific line.
 
-## Tree preview
+## Draft a spot with the Assistant
 
-Preview starts collapsed. Open it to see the betting lines before you solve. Force keeps one action. Remove drops one action. Add size inserts one extra size. Those edits are part of the solve.
+Open **Assistant** and enter an OpenAI API key. Ask for a spot such as `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes in Build before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop.
 
-The preview also shows whether the tree fits in the memory budget. The default budget is 1024 MiB.
+## Run it longer or start a new spot
 
-## Solve
+**Pause** keeps a browsable solve once an iteration has finished. **Continue** adds iterations to that solve. **Solve** starts over from the current Build inputs.
 
-**Solve** starts the run. If a run is already going, a second Solve is refused.
+To change the tree from a particular turn or river, open OOP’s first decision on that street and choose **Create Build spot**. The draft takes the board, reaching ranges, pot, and effective stack from that decision. Check the new tree before solving.
 
-**Pause** keeps the iterations that have finished. You can browse that strategy and press **Continue** to train more.
-
-**Stop** before any iteration finishes leaves you with no solution. **Stop** after at least one iteration keeps the finished work and marks the run cancelled.
-
-**Continue** adds more iterations to the same saved state. Regrets carry forward. The algorithm stays the same.
-
-## Start from a decision you are looking at
-
-On the first OOP decision of the turn or the river, **Create Build spot from here** opens Build with the ranges that reach that node, the pot at that node, and the stack still behind. If IP bet the previous street, the donk sizes are filled in as the opening bets.
-
-This action is not available when you are facing a bet. If the two stacks differ, the draft uses the smaller one.
-
-Next: [[Read a solve]].
+[[Read a solve]]

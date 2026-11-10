@@ -1,21 +1,8 @@
-# Players
+Use the ranges, pot, and effective stack at the start of the street you want to solve. A flop solve plays out the turn and river. A turn solve plays out the river.
 
-Holdem Study solves one heads-up postflop spot.
+1. [[Install]] Holdem Study on Windows.
+2. [[Build a spot]] and run the solve. There’s a turn example you can enter by hand.
+3. [[Read a solve]] to follow a line, compare suit combos, or see which rivers change the strategy.
+4. [[Locks and saves]] shows how to test an opponent tendency and keep both solves.
 
-You give it a board, two ranges, a pot, a stack, and a list of bet and raise sizes. The board is already dealt: 3 cards starts on the flop, 4 on the turn, 5 on the river. The solver plays the streets that are left. A flop solve deals the turn and the river. A turn solve deals the river. A river solve has no more cards to come.
-
-The sizes you enter are the only sizes in the tree. The same sizes are used on every turn card and every river card.
-
-OOP acts first on each street. IP acts second. Both players have the same stack behind. The pot is money already posted, split evenly.
-
-The run produces a strategy for that tree, and a number for how far that strategy still is from equilibrium.
-
-| Page | Contents |
-| --- | --- |
-| [[Install]] | Install Holdem Study on Windows |
-| [[How CFR works]] | How the solver finds a strategy |
-| [[Build a spot]] | Ranges, sizes, and Solve |
-| [[Read a solve]] | The matrix, EV, equity, and accuracy |
-| [[Locks and saves]] | Lock a line, compare two runs, save the file |
-
-[[Developers]] is the code documentation.
+[[How CFR works]] explains how the solver arrives at a mix and how to read the accuracy number.

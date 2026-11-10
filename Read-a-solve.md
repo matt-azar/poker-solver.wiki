@@ -1,59 +1,31 @@
-# Read a solve
+In **Study**, the matrix belongs to the player to act. Click an action above the matrix to follow it. Use the action history to go back. Click a hand class to see its suit combos under **Hands**.
 
-After Solve finishes, the strategy for one decision is on screen. Buttons take you to the next action, or to the next board card when the node is a deal.
+## Strategy and EV
 
-## Matrix
+In the [[Build a spot]] example, follow **Check → Bet 50** and open `A8s`. At 200 iterations of CFR+, `As8s` calls almost every time with the nut flush draw. `Ac8c` and `Ad8d` nearly always fold. The cell looks mixed because it averages the suit combos that reach the decision.
 
-The grid is the player who is acting. A cell's color is the frequency you picked in the menu. The default frequency is the total of every bet and raise. You can switch the menu to one action.
+**Actions** gives the frequency across the acting range. **Range** shows which hands reach the node. A hand that reaches and never calls has a 0% call frequency. A hand with zero reach has no frequency for the line.
 
-The denominator is how often that group of hands reaches the node. A group that reaches and never bets shows 0. A group that does not reach shows no frequency. Open a cell for the suit combos and each action's probability.
+Select **EV** or add **EV+Eq** from **Overlay**. EV and equity start loading when you open a decision. The strategy can appear while those numbers are still loading.
 
-Equity in the matrix, the hands list, and Value / Bluffs is shown to the nearest tenth of a percent. An equity of 0.555 is labeled 55.5%.
+Action EV forces that action once, then follows the solved strategies. The mixed EV weights each action by its frequency for that combo. **Local EV** puts a fold at zero, so a call worth `+2` gains two chips over folding. **Global EV** measures from the start of the solved spot and includes earlier investment. Change the basis under **Settings → Open settings → EV display**.
 
-## EV
+## Compare rivers
 
-EV is in chips.
+Continue down **Check → Bet 50 → Call**. Before dealing the river, open **Runouts** and click **Refresh** to see OOP and IP EV by card. In the example, BB’s EV from the start of the turn solve is about +59 chips on `Qs` and +17 on `Qc`.
 
-The default view is local. Chips already invested are treated as spent, so a fold shows 0. **Global** shows the chip result from the start of the solved hand, including those chips.
+Click `Qs` to deal it. Follow BB’s check and choose **Compare cards**. The report holds the line fixed and shows how often BTN bets on each river. Both `Qs` and `Qc` have a 200-chip pot and a 150-chip bet available. On `Qs` the flush gets there. Click a row to open that decision on its river.
 
-Per combo, each action has its own EV, and the mixed EV is the average of those using the strategy. A group line weights the combos by how often they reach the node. A group with no reach has no EV.
+## Equity and betting ranges
 
-**Calculate EVs** runs this for the decision on screen. It is not computed while you are only looking at frequencies.
+Equity is the expected share of the pot if the reaching ranges check down. Use **Equity** in the lower panel to inspect either range and click an equity band to see its hands. **Open in Equity** copies the board and reaching ranges into the calculator.
 
-## Equity
+Use **Categories** to see which draws reach a flop or turn decision, or how much of each range is one pair, two pair, and so on at a river decision. A combo can count under more than one draw.
 
-Equity is the share of the pot a hand wins at showdown. A tie counts as half.
+Use **Value / Bluffs** to see which hands bet or raise above or below an equity cutoff. **At this node** uses the opponent range before the bet. **After call** uses the calling line for each combo’s most frequent aggressive size. The cutoff is a filter you set. A combo’s action EV is where you can check the cost of taking a different line.
 
-The Equity tab shows the OOP and IP averages, a histogram in ten bands from 0% to 100%, and the hands in the band you click. **Open in Equity** copies the weights of the hands that reach the node.
+Use the separate **Equity** workspace for a calculation from scratch. Enter two to six ranges and add any board or dead cards. Choose **Auto**, **Exact**, or **Monte Carlo**, then click **Calculate**.
 
 ## Accuracy
 
-Accuracy is the exploitability of the current strategy on this tree. The default unit is a fraction of the pot. Lower means closer to equilibrium. How that number is produced is in [[How CFR works]].
-
-The Nash gap is twice the accuracy. The chart plots the gap across the samples taken during the run.
-
-The strategy is an equilibrium of the sizes you allowed. It is not a solve of every legal chip amount.
-
-## Categories
-
-On a river, categories are made hands, from high card through straight flush. The fractions for one player sum to 1 over the hands that reach.
-
-On a flop or turn, the tags are flush draw, open-ended straight draw, gutshot, and, on the flop only, backdoor flush and backdoor straight. A hand can have more than one tag, so the fractions need not sum to 1.
-
-## Value / Bluffs
-
-This tab lists hands that bet. A hand is included when its bet frequency is at least 1% and its reach is at least 0.005. Both cutoffs are in the settings menu.
-
-The equity threshold defaults to 30%. One side of the threshold is value. The other side is bluffs. You can swap which side is which.
-
-**At this node** uses equity on the current board. **After call** uses equity on the call of that hand's most likely bet or raise.
-
-Columns are hand, bet percent, EV, equity, reach, and size. A row selects that combo on the matrix.
-
-## Runouts
-
-On a deal, each legal next card is listed. Its weight is how often the current strategy deals that card. A row opens that card.
-
-**Compare cards on this line** shows the action mix for the same betting line on each turn or river card. Deal probability and reach are separate columns.
-
-Next: [[Locks and saves]].
+The status bar shows **Nash**, the sum of the two best-response gains. Accuracy is half that number. Set **Accuracy (pot fraction)** to `0.005` in Build for a 0.5% pot target. The stop uses the first check at or below that target. [[How CFR works]]
