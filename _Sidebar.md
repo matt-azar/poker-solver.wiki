@@ -4,8 +4,8 @@
 
 - [[Players]]
 - [[Install]]
-- [[Build a spot]]
-- [[Read a solve]]
+- [[Build a solution]]
+- [[Read a solution]]
 - [[Locks and saves]]
 - [[How CFR works]]
 
