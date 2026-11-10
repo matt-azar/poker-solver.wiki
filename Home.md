@@ -1,6 +1,6 @@
 Hold’em Study solves heads-up no-limit Hold’em from the flop, turn, or river.
 
-## Study
+## For Users
 
 - [[Install]] the Windows app.
 - [[Build a solution]] from your ranges and bet sizes, or run the turn example.
@@ -8,7 +8,7 @@ Hold’em Study solves heads-up no-limit Hold’em from the flop, turn, or river
 - [[Locks and saves]] covers testing an opponent tendency, comparing solutions, and saving your work.
 - [[How a solver works]] walks through two CFR+ iterations and an equilibrium you can compute by hand.
 
-## Development
+## For Developers
 
 - [[Build from source]] to run the engine, tests, and dev UI.
 - [[Command line]] and [[Config]] cover scripted solves.
