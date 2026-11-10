@@ -1,6 +1,6 @@
 [[Home]]
 
-**Hold’em Study**
+**For Users**
 
 - [[Install]]
 - [[Build a solution]]
@@ -8,7 +8,7 @@
 - [[Locks and saves]]
 - [[How a solver works]]
 
-**Development**
+**For Developers**
 
 - [[Build from source]]
 - [[Command line]]
