@@ -2,7 +2,6 @@
 
 **Hold’em Study**
 
-- [[Players]]
 - [[Install]]
 - [[Build a solution]]
 - [[Read a solution]]
@@ -11,14 +10,12 @@
 
 **Development**
 
-- [[Developers]]
-- [[Getting started]]
+- [[Build from source]]
 - [[Command line]]
 - [[Config]]
-- [[How the solver works]]
-- [[Study]]
-- [[Explorer API]]
 - [[Repository guide]]
-- [[Concepts]]
+- [[Solver internals]]
+- [[Explorer API]]
+- [[Study UI]]
 
 [Repository](https://github.com/matt-azar/poker-solver)

@@ -1,4 +1,4 @@
-Run these examples from the repository root after [[Getting started]]. On Windows, use the corresponding `.exe` under `build/Release`.
+Run these examples from the repository root after [[Build from source]]. On Windows, use the corresponding `.exe` under `build/Release`.
 
 ## Solve a postflop tree
 
@@ -7,7 +7,7 @@ Run these examples from the repository root after [[Getting started]]. On Window
   --accuracy 0.005 fraction --eval-every 20 --report report.txt
 ```
 
-This runs at most 200 iterations and checks for 0.5% pot accuracy every 20 iterations. The supplied config is a small turn spot. Use a different board, range pair, and size list to change the tree. [[Config]]
+This runs at most 200 iterations and checks for 0.5% pot accuracy every 20 iterations. The supplied config defines a small turn tree. Use a different board, range pair, and size list to change the tree. [[Config]]
 
 | Flag | Effect |
 | --- | --- |

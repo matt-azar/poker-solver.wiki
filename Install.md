@@ -7,4 +7,4 @@ The setup is unsigned. Windows may show a publisher warning.
 
 This guide follows the build from `main`. The installer under **Releases** follows the last version tag. [Tagged Windows release](https://github.com/matt-azar/poker-solver/releases/latest)
 
-[[Build a spot]]
+[[Build a solution]]

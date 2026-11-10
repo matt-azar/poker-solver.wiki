@@ -2,13 +2,13 @@ In **Study**, the matrix belongs to the player to act. Click an action above the
 
 ## Strategy and EV
 
-In the [[Build a spot]] example, follow **Check → Bet 50** and open `A8s`. At 200 iterations of CFR+, `As8s` calls almost every time with the nut flush draw. `Ac8c` and `Ad8d` nearly always fold. The cell looks mixed because it averages the suit combos that reach the decision.
+In the [[Build a solution]] example, follow **Check → Bet 50** and open `A8s`. At 200 iterations of CFR+, `As8s` calls almost every time with the nut flush draw. `Ac8c` and `Ad8d` nearly always fold. The cell looks mixed because it averages the suit combos that reach the decision.
 
 **Actions** gives the frequency across the acting range. **Range** shows which hands reach the node. A hand that reaches and never calls has a 0% call frequency. A hand with zero reach has no frequency for the line.
 
 Select **EV** or add **EV+Eq** from **Overlay**. EV and equity start loading when you open a decision. The strategy can appear while those numbers are still loading.
 
-Action EV forces that action once, then follows the solved strategies. The mixed EV weights each action by its frequency for that combo. **Local EV** puts a fold at zero, so a call worth `+2` gains two chips over folding. **Global EV** measures from the start of the solved spot and includes earlier investment. Change the basis under **Settings → Open settings → EV display**.
+Action EV forces that action once, then follows the solved strategies. The mixed EV weights each action by its frequency for that combo. **Local EV** puts a fold at zero, so a call worth `+2` gains two chips over folding. **Global EV** measures from the root of the tree and includes earlier investment. Change the basis under **Settings → Open settings → EV display**.
 
 ## Compare rivers
 

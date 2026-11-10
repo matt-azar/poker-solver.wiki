@@ -1,4 +1,4 @@
-Hold’em Study is the React app in `desktop/`. It sends solve and inspection requests to `explorer`. In the Windows app, Tauri starts the bundled engine before the client connects. In development, run the engine and Vite in separate terminals. [[Getting started]]
+Hold’em Study is the React app in `desktop/`. It sends solve and inspection requests to `explorer`. In the Windows app, Tauri starts the bundled engine before the client connects. In development, run the engine and Vite in separate terminals. [[Build from source]]
 
 ## Where to make a change
 
@@ -20,7 +20,7 @@ Build edits the `SpotDraft`. The engine keeps the configuration and strategy of 
 
 Use the node payload’s child IDs to navigate. The status poll tracks the solve, and the selected-node request supplies the matrix. Study requests EV and equity when a decision opens. Keep those results tied to the solution, node, and analysis revision so a late result for the previous selection stays off the current matrix. [[Explorer API]]
 
-Action values arrive in the root-centered basis. The EV display setting converts them to the local basis in the client. The reaching weights and the blocker-adjusted marginals serve different purposes. Use the former when transferring ranges into Build or Equity and the latter when aggregating strategy frequencies. [[Concepts]]
+Action values arrive in the root-centered basis. The EV display setting converts them to the local basis in the client. The reaching weights and the blocker-adjusted marginals serve different purposes. Use the former when transferring ranges into Build or Equity and the latter when aggregating strategy frequencies. [[Solver internals]]
 
 ## Assistant
 

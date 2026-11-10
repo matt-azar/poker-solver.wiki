@@ -2,7 +2,7 @@ Open **Build**. Use three board cards to start on the flop, four for the turn, o
 
 Put the player who acts first in **OOP**. For a turn solve after a flop bet and call, give the bettor a betting range and the caller a calling range. The solve starts from those ranges.
 
-## Run a turn spot
+## Run a turn solve
 
 Use this small tree to study BB’s defense against a half-pot turn bet and BTN’s follow-up on the river. The ranges are simplified for the example.
 
@@ -41,12 +41,12 @@ Use **Turn donk** or **River donk** for OOP leads after IP was aggressive on the
 
 ## Draft a solution with the Assistant
 
-Open **Assistant** and enter an OpenAI API key. Ask for a spot such as `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes in Build before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop.
+Open **Assistant** and enter an OpenAI API key. Ask it to fill in Build with a request like `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop.
 
 ## Run it longer or start a new solution
 
-**Pause** keeps a browsable solve once an iteration has finished. **Continue** adds iterations to that solve. **Solve** starts over from the current Build inputs.
+**Pause** keeps a browsable solution once an iteration has finished. **Continue** adds iterations to that solution. **Solve** starts over from the current Build inputs.
 
 To change the tree from a particular turn or river, open OOP’s first decision on that street and choose **Create Build spot**. The draft takes the board, reaching ranges, pot, and effective stack from that decision. Check the new tree before solving.
 
-[[Read a solve]]
+[[Read a solution]]

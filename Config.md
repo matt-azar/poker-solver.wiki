@@ -23,7 +23,7 @@ oop-river-bets 1
 ip-river-bets -
 ```
 
-Save it as `spot.txt` and pass `--config spot.txt`. OOP can check or bet 100. After an OOP check, IP checks. The pot and stack are in chips. `first-to-act 0` starts the root with OOP. Later streets start with OOP.
+Save it as `river.txt` and pass `--config river.txt`. OOP can check or bet 100. After an OOP check, IP checks. The pot and stack are in chips. `first-to-act 0` starts the root with OOP. Later streets start with OOP.
 
 ## Size fields
 

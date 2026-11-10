@@ -1,10 +1,20 @@
-## From a spot to a tree
+## Tree construction
 
 `StreetBatchSolver` builds one public betting tree and reuses its structure across the legal runouts. The starting board sets the number of streets left. The size lists and betting rules determine the actions at each public decision. Tree edits apply before the training tables are allocated.
 
 The root distribution gives each compatible pair of hole-card combos a probability proportional to the product of their weights. For a fixed pair, the next board card is uniform over the remaining deck. At a deal node, the range-level probability of a card depends on the pairs that reach it.
 
 An information set is a public line and board plus the acting player’s combo. Each legal runout gets its own strategy rows. A combo can have a row and still have zero reach under the current strategy. Single-action rows have implicit probability 1.
+
+## Range data at a node
+
+| Field | Meaning |
+| --- | --- |
+| `reach` | The combo’s starting weight times the probabilities of its own actions along the line, with board conflicts removed. |
+| `marginal` | The combo’s conditional probability after accounting for compatible opponent reach. Use it to aggregate frequencies and EVs. |
+| `structural` | Whether the combo has support in the tree. A supported combo can have zero reach under the current strategy. |
+
+Use `reach` to build a new tree from a node. The new tree accounts for card removal when it forms the joint distribution.
 
 ## A CFR+ iteration
 
@@ -26,4 +36,4 @@ A node query evaluates the average profile on the selected line. For action EV i
 
 The compact tables store regrets, strategy sums, and one reusable strategy workspace as floats. Value reductions use doubles. Memory planning estimates the engine’s allocator charges. Process RSS is a separate measurement.
 
-A `.psol` stores the spot and training tables so Continue can start with the same iteration count and schedule. It also stores node locks. [[Explorer API]]
+A `.psol` stores the tree configuration and training tables so Continue can start with the same iteration count and schedule. It also stores node locks. [[Explorer API]]
