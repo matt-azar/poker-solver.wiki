@@ -5,4 +5,4 @@ Use the ranges, pot, and effective stack at the start of the street you want to 
 3. [[Read a solve]] to follow a line, compare suit combos, or see which rivers change the strategy.
 4. [[Locks and saves]] shows how to test an opponent tendency and keep both solves.
 
-[[How CFR works]] explains how the solver arrives at a mix and how to read the accuracy number.
+[[How a solver works]] explains how the solver arrives at a mix and how to read the accuracy number.

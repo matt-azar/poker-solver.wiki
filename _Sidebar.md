@@ -7,7 +7,7 @@
 - [[Build a solution]]
 - [[Read a solution]]
 - [[Locks and saves]]
-- [[How CFR works]]
+- [[How a solver works]]
 
 **Development**
 

@@ -28,4 +28,4 @@ Use the separate **Equity** workspace for a calculation from scratch. Enter two 
 
 ## Accuracy
 
-The status bar shows **Nash**, the sum of the two best-response gains. Accuracy is half that number. Set **Accuracy (pot fraction)** to `0.005` in Build for a 0.5% pot target. The stop uses the first check at or below that target. [[How CFR works]]
+The status bar shows **Nash**, the sum of the two best-response gains. Accuracy is half that number. Set **Accuracy (pot fraction)** to `0.005` in Build for a 0.5% pot target. The stop uses the first check at or below that target. [[How a solver works]]

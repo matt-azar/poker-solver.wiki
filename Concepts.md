@@ -14,7 +14,7 @@ When rebuilding a spot from a node, use its reach weights for both ranges. The n
 
 A public node is a board and action history. At a **decision**, one player acts. At a **chance node**, a card is dealt. A **terminal** settles a fold or showdown. An **information set** adds the acting player’s private combo to a decision.
 
-The current strategy comes from regret matching. The average strategy comes from normalizing accumulated strategy sums. Study displays the average, with any session strategy edits applied. [[How CFR works]]
+The current strategy comes from regret matching. The average strategy comes from normalizing accumulated strategy sums. Study displays the average, with any session strategy edits applied. [[How a solver works]]
 
 ## Values
 
