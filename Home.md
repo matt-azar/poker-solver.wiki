@@ -1,44 +1,36 @@
 # poker-solver
 
-Heads-up no-limit Hold'em solver for one postflop tree. Board length is 3 (flop), 4 (turn), or 5 (river). Bet and raise sizes come from the config. The result is an equilibrium of that tree.
+Heads-up no-limit Hold'em solver for one postflop tree. You set the board, the two ranges, the pot, the stack, and the bet sizes. The solver returns a strategy for that tree.
 
-Engine: `StreetBatchSolver` in `include/solver/street_batch.hpp`, code under `src/solver/postflop/`. Flop, turn, and river use one public betting tree. Later board cards are dealt in that tree. Deals are enumerated. There is no RNG.
+The board is a flop (3 cards), a turn (4), or a river (5). Streets still to come are dealt inside the tree. Every runout uses the same bet sizes.
 
-Documented against `main` at `48ea498`. Longer specs are in `docs/`. Index: `docs/README.md`.
+## Players
 
-No public license. See `LICENSE`.
-
-## Programs
-
-| Program | Role |
-| --- | --- |
-| `street_solver` | Flop, turn, or river |
-| `river_solver` | Five-card front end on the same engine |
-| `equity_calculator` | Equity. Does not train |
-| `explorer` | HTTP API on `127.0.0.1:8765` |
-| `desktop/` | React Study UI. The Windows installer wraps explorer and the UI. See [[Getting started]]. |
-
-Save and Open use a `.psol` file. The file stores regrets and strategy sums.
-
-## Pages
+The app is Holdem Study.
 
 | Page | Contents |
 | --- | --- |
-| [[Getting started]] | Build, installer, first command |
-| [[Command line]] | `street_solver`, `river_solver`, `equity_calculator` flags |
+| [[Players]] | What the app solves |
+| [[Install]] | Windows setup |
+| [[How CFR works]] | CFR and CFR+ in plain language |
+| [[Build a spot]] | Enter the hand and run it |
+| [[Read a solve]] | Strategy, EV, equity, accuracy |
+| [[Locks and saves]] | Locks, compare, save |
+
+## Developers
+
+Source build, command line, and the engine.
+
+| Page | Contents |
+| --- | --- |
+| [[Developers]] | Index of the code pages |
+| [[Getting started]] | Build from source |
+| [[Command line]] | Solver flags |
 | [[Config]] | `street-config 1` and river JSON |
-| [[How the solver works]] | Tree, CFR schedules, pipeline |
-| [[Study]] | Study screens and solve controls |
+| [[How the solver works]] | Tree, CFR, pipeline |
+| [[Study]] | Study UI map |
 | [[Explorer API]] | Local HTTP routes |
 | [[Repository guide]] | Directories and entry points |
-| [[Concepts]] | Terms |
+| [[Concepts]] | Terms in the code |
 
-## Printed results
-
-`street_solver` prints `player0_expected_utility` (OOP), `nash_gap`, and `accuracy`.
-
-`nash_gap` is NashConv. It is the sum of both players' gains from a unilateral best response to the average strategy.
-
-`accuracy` is NashConv / 2. `--accuracy` stops on Accuracy. The default unit is a fraction of the pot. Pass `chips` for absolute chips.
-
-Every runout card uses the same bet sizes.
+Documented against `main` at `48ea498`. No public license. See `LICENSE` in the repository.

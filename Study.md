@@ -1,6 +1,6 @@
 # Study
 
-React UI in `desktop/` over the explorer HTTP API. Engine behavior is in [[How the solver works]]. Endpoints are in [[Explorer API]]. Packaging and the full capability table are in `docs/DESKTOP_UI.md`.
+React UI in `desktop/` over the explorer HTTP API. The player guide is [[Players]]. Engine behavior is in [[How the solver works]]. Endpoints are in [[Explorer API]]. Packaging and the full capability table are in `docs/DESKTOP_UI.md`.
 
 Documented against `main` `48ea498`.
 

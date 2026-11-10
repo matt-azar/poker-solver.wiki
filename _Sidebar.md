@@ -1,6 +1,15 @@
-**poker-solver**
+**Players**
 
-[[Home]]
+[[Players]]
+[[Install]]
+[[How CFR works]]
+[[Build a spot]]
+[[Read a solve]]
+[[Locks and saves]]
+
+**Developers**
+
+[[Developers]]
 [[Getting started]]
 [[Command line]]
 [[Config]]
