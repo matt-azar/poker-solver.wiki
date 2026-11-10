@@ -39,11 +39,11 @@ Use **Turn donk** or **River donk** for OOP leads after IP was aggressive on the
 
 **Max raises** counts raises after the opening bet. Set it to 1 for a bet and one raise. **Preview tree** shows the actions the solver will use, including size merges, stack caps, and tree edits. Use **Force**, **Remove**, or **Add size** there to change a specific line.
 
-## Draft a spot with the Assistant
+## Draft a solution with the Assistant
 
 Open **Assistant** and enter an OpenAI API key. Ask for a spot such as `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes in Build before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop.
 
-## Run it longer or start a new spot
+## Run it longer or start a new solution
 
 **Pause** keeps a browsable solve once an iteration has finished. **Continue** adds iterations to that solve. **Solve** starts over from the current Build inputs.
 
