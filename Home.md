@@ -4,7 +4,7 @@ Heads-up no-limit Hold'em solver for one postflop tree. Board length is 3 (flop)
 
 Engine: `StreetBatchSolver` in `include/solver/street_batch.hpp`, code under `src/solver/postflop/`. Flop, turn, and river use one public betting tree. Later board cards are dealt in that tree. Deals are enumerated. There is no RNG.
 
-Documented against `main` at `ad323d5`. Longer specs are in `docs/`. Index: `docs/README.md`.
+Documented against `main` at `48ea498`. Longer specs are in `docs/`. Index: `docs/README.md`.
 
 No public license. See `LICENSE`.
 
@@ -24,8 +24,12 @@ Save and Open use a `.psol` file. The file stores regrets and strategy sums.
 
 | Page | Contents |
 | --- | --- |
-| [[Getting started]] | Build, installer, first command, Study UI |
+| [[Getting started]] | Build, installer, first command |
+| [[Command line]] | `street_solver`, `river_solver`, `equity_calculator` flags |
+| [[Config]] | `street-config 1` and river JSON |
 | [[How the solver works]] | Tree, CFR schedules, pipeline |
+| [[Study]] | Study screens and solve controls |
+| [[Explorer API]] | Local HTTP routes |
 | [[Repository guide]] | Directories and entry points |
 | [[Concepts]] | Terms |
 

@@ -2,7 +2,11 @@
 
 [[Home]]
 [[Getting started]]
+[[Command line]]
+[[Config]]
 [[How the solver works]]
+[[Study]]
+[[Explorer API]]
 [[Repository guide]]
 [[Concepts]]
 

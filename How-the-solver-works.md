@@ -1,6 +1,6 @@
 # How the solver works
 
-`StreetBatchSolver` trains an average strategy on one heads-up postflop tree, then computes NashConv on that tree. Code at `main` `ad323d5`. Terms: [[Concepts]]. Files: [[Repository guide]].
+`StreetBatchSolver` trains an average strategy on one heads-up postflop tree, then computes NashConv on that tree. Code at `main` `48ea498`. Terms: [[Concepts]]. Files: [[Repository guide]]. Config text: [[Config]]. Flags: [[Command line]].
 
 ## StreetConfig
 

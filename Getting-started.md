@@ -1,6 +1,6 @@
 # Getting started
 
-Commands match `README.md`, `examples/streets.md`, `examples/river.md`, `src/cli/street_main.cpp`, and `src/cli/river_main.cpp`.
+Commands match `README.md`, `examples/streets.md`, `examples/river.md`, `src/cli/street_main.cpp`, and `src/cli/river_main.cpp`. Full flags: [[Command line]]. Config files: [[Config]]. Study screens: [[Study]]. HTTP: [[Explorer API]].
 
 ## Requirements
 

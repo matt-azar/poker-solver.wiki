@@ -1,6 +1,6 @@
 # Repository guide
 
-[matt-azar/poker-solver](https://github.com/matt-azar/poker-solver) at `main` `ad323d5`. Layout from `README.md` and `CMakeLists.txt`. Solve path: [[How the solver works]].
+[matt-azar/poker-solver](https://github.com/matt-azar/poker-solver) at `main` `48ea498`. Layout from `README.md` and `CMakeLists.txt`. Solve path: [[How the solver works]]. HTTP: [[Explorer API]]. Study: [[Study]].
 
 ## Top level
 
