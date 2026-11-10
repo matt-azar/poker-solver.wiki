@@ -1,7 +1,5 @@
 # How CFR works
 
-How the solver picks a strategy. No code. The default in Holdem Study is CFR+.
-
 CFR is counterfactual regret minimization. It is a way to walk the betting tree over and over until neither player can gain much by changing only their own play.
 
 ## What the solve is looking for
