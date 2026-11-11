@@ -4,7 +4,7 @@
 
 The title reads **Study assistant**. The pill reads **OpenAI ready** when a key is saved, and **Not connected** when it is empty. The text beside the pill names the Build board, pot, and stack, and the Study decision when one is open.
 
-[[Build a solution]] includes a short example. This page is the full behavior. The code map is [[Assistant implementation]].
+Example request: [[Build a solution]]. Code: [[Assistant implementation]].
 
 ## Connect a key
 
@@ -18,27 +18,36 @@ Ctrl+Enter sends. On a Mac, Command+Enter sends. The send button does the same. 
 
 The transcript lasts for the session. Position and size are kept on this machine under `holdem-study-help-chat-v1`.
 
-## Ask about the app or the open decision
+## Open decision
 
-Questions about the screens, the labels, and general poker ideas (pot odds, blockers, range advantage) get an answer in the chat.
+Help requests return chat text. Build stays as it is.
 
-A question about the decision open in Study can use that decision:
+Requests about the open Study decision read that node:
 
-| You ask about | The answer can use |
+| Read | Fields |
 | --- | --- |
-| The action mix | Frequencies for OOP or IP at that decision |
-| Bluff candidates | Betting hands, with bet frequency, EV, and equity when those numbers are loaded |
-| The selected hand | Mix, mixed EV, EV of each action, and equity for the matrix hand you selected |
+| Action mix | OOP or IP action frequencies |
+| Bluff candidates | Combo, bet frequency, EV, equity |
+| Selected hand | Strategy, mixed EV, per-action EV, equity |
 
-Bluff candidates use equity at the current node. The default filter keeps hands under 30% equity, with bet frequency at least 1% and reach at least 0.005. You get 15 hands unless the request sets another length. The cap is 25. The default order is bet frequency, highest first.
+EV and equity columns use the values Study has loaded for that node. The load wait is 12 seconds. The selected node stays put. A node change during the request drops that read.
 
-After-call equity is on **Value / Bluffs**. Runout ranks are on **Compare runouts**.
+Bluff-candidate defaults:
 
-The answer should name the seat and the line before the numbers. A missing EV or equity is reported as missing. A shown 0 is the value that came back from the solve.
+| Filter | Value |
+| --- | --- |
+| Equity | Node equity under 0.30 |
+| Bet frequency | At least 0.01 |
+| Reach | At least 0.005 |
+| Rows | 15, cap 25 |
+| Sort | Bet frequency, highest first |
 
-Those reads wait up to 12 seconds for the analysis Study already runs. They leave the selected decision where you left it. If you change the decision while the request is in flight, ask again.
+After-call equity is on **Value / Bluffs**. Runout rows are on **Compare runouts**.
 
-A question that starts with "How do I" stays a question. "How do I set the stack to 150?" explains the control. "Can you set the stack to 150?" writes Build.
+| Input | Result |
+| --- | --- |
+| `How do I set the stack to 150?` | Chat text. Build unchanged. |
+| `Can you set the stack to 150?` | Build stack set to 150. |
 
 ## Fill in Build
 
@@ -55,7 +64,7 @@ Examples:
 
 A new study needs a pot type: SRP, 3BP, or 4BP. Leave it out and the assistant asks which one.
 
-`100NL` selects catalogue ranges for that rake environment. Stack depth is a separate number. A new study with no stack uses 100bb. A new study with no rake environment uses cEV for the catalogue lookup. Solve rake rate and solve rake cap stay as they are until you ask to change them.
+`100NL` sets the catalogue stakes label. A new study with no stack uses 100bb. A new study with no stakes label uses cEV. `rakeRate` and `rakeCap` change when the request sets them.
 
 For a 100bb CO vs BB single-raised pot with a 2.5bb open, the draft pot is 5.5bb and the stack behind is 97.5bb. That pot is the small blind (0.5bb) plus the 2.5bb open plus the BB call. Check the pot, the stack, and the range source on Build before you solve.
 
@@ -68,18 +77,18 @@ Ranges are chosen in this order:
 
 A write that goes through lands immediately. If the write is blocked, **Apply to Build** appears. A conflict also shows **Apply anyway**. **Dismiss** drops the pending write.
 
-Edit Build while a request is still running and the write is refused. The chat says the setup changed and to send the request again.
+A Build edit during the request rejects the write. The message is `Setup changed while the assistant ran — regenerate the proposal`.
 
 ## Undo
 
-**Undo** restores each field from the last assistant write when that field still holds the value the assistant wrote. A field you edited afterward stays at your value, and the chat names it.
+**Undo** restores each field from the last assistant write while that field still equals the written value. A field changed after the write stays at the later value. The message lists those fields.
 
-Solve, Pause, Stop, and Continue stay on the Solve menu. The assistant leaves them there.
+Solve, Pause, Stop, and Continue are on the Solve menu.
 
 ## What reaches OpenAI
 
 The solve runs on your machine. The chat request goes to OpenAI. The default model is `gpt-4.1-mini`.
 
-The request carries your message, a Build summary (board, pot, stack, solve rake, a short range preview), catalogue ids and labels, and the current Study decision. A question about that decision also sends the frequencies, EV, and equity loaded for the answer.
+The request sends the message, a Build summary (board, pot, stack, solve rake, range preview), catalogue ids and labels, and the open Study decision. A read of that decision also sends the loaded frequencies, EV, and equity.
 
-When a catalogue id is enough, the full range text stays on your machine. A model-generated range is the case where the model proposes the text and the app checks it before Build takes it.
+Catalogue loads send the profile id. Model-generated ranges send the range text. The app parses that text before Build accepts it.
