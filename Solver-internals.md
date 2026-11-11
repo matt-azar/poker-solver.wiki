@@ -11,10 +11,10 @@ An information set is a public line and board plus the acting player’s combo. 
 | Field | Meaning |
 | --- | --- |
 | `reach` | The combo’s starting weight times the probabilities of its own actions along the line, with board conflicts removed. |
-| `marginal` | The combo’s conditional probability after accounting for compatible opponent reach. Use it to aggregate frequencies and EVs. |
+| `marginal` | Conditional probability after compatible opponent reach. Frequency and EV aggregation uses this. |
 | `structural` | Whether the combo has support in the tree. A supported combo can have zero reach under the current strategy. |
 
-Use `reach` to build a new tree from a node. The new tree accounts for card removal when it forms the joint distribution.
+A new tree from a node uses `reach`. Card removal is applied when the joint distribution is formed.
 
 ## A CFR+ iteration
 
@@ -30,7 +30,7 @@ Vanilla CFR keeps signed regret totals. DCFR discounts signed totals and weights
 
 Normalize the strategy sums to get the average. Evaluate that profile, then compute a best response for each player with the other player fixed. The sum of the two deviation gains is NashConv. The accuracy stop uses half that sum, normally divided by the starting pot.
 
-A node query evaluates the average profile on the selected line. For action EV it conditions on the actor’s combo and compatible opponent reach, forces one action, then follows the average. The equity query uses the reaching ranges and a check-down to showdown. [Mathematics](https://github.com/matt-azar/poker-solver/blob/main/docs/MATHEMATICS.md)
+A node query evaluates the average profile on the selected line. For action EV it conditions on the actor’s combo and compatible opponent reach, forces one action, then follows the average. The equity query is the showdown share of the pot for the reaching ranges. Source name `checkdown_equity`. [Mathematics](https://github.com/matt-azar/poker-solver/blob/main/docs/MATHEMATICS.md)
 
 ## Storage and continuation
 

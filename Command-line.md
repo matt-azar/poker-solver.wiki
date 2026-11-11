@@ -7,7 +7,7 @@ Run these examples from the repository root after [[Build from source]]. On Wind
   --accuracy 0.005 fraction --eval-every 20 --report report.txt
 ```
 
-This runs at most 200 iterations and checks for 0.5% pot accuracy every 20 iterations. The supplied config defines a small turn tree. Use a different board, range pair, and size list to change the tree. [[Config]]
+Cap 200 iterations. Accuracy check every 20 iterations at 0.5% of pot. The config is a small turn tree. [[Config]]
 
 | Flag | Effect |
 | --- | --- |
@@ -26,7 +26,7 @@ This runs at most 200 iterations and checks for 0.5% pot accuracy every 20 itera
 ./build/river_solver --config configs/river_default.json --iterations 40
 ```
 
-`river_solver` reads the five-card JSON format and runs the shared postflop engine. Use `--print-strategies` for strategy rows. Use `--reference` on small cases to run the reference enumerator.
+`river_solver` reads five-card JSON and runs the postflop engine. `--print-strategies` prints strategy rows. `--reference` runs the reference enumerator.
 
 ## Showdown equity
 
@@ -34,8 +34,8 @@ This runs at most 200 iterations and checks for 0.5% pot accuracy every 20 itera
 ./build/equity_calculator --board Ks,8h,4s,2d --oop KcJd --ip AsQs,AdAh --json
 ```
 
-This enumerates showdown equity for the two ranges. The work limit is in compatible hand-pair runouts. Set it with `--max-pair-runouts`.
+Showdown equity for the two ranges. `--max-pair-runouts` caps compatible hand-pair runouts.
 
 ## Reference games
 
-The default build includes `kuhn_solver` and `leduc_solver`. They exercise the generic trainer on games small enough to check independently. Run either with `--help` for its flags.
+Default build includes `kuhn_solver` and `leduc_solver`. Flags: `--help`.

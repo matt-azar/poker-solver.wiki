@@ -33,10 +33,10 @@ Start with shared lists such as `ip-bets 0.33 0.75`. Set `ip-turn-bets` to overr
 
 `max-raises` counts raises after the opening bet. `pot-cap` caps the bet or raise increment by a multiple of the pot. `merge-threshold` is a fraction of the larger size. `tree-edit` applies to a public path, for example `tree-edit force - c` keeps only check at the root.
 
-## Where to check the format
+## Writer
 
-`format_street_config` emits the canonical document. Use it when writing a config from code. Pass the iteration cap, algorithm, and stopping options to the program running the solve. [[Command line]]
+`format_street_config` emits the canonical document. Iteration cap, algorithm, and stop options are program flags. [[Command line]]
 
 The river CLI also accepts JSON with keys such as `board`, `effective_stack`, and `oop_bet_sizes`. [Example river config](https://github.com/matt-azar/poker-solver/blob/main/configs/river_default.json)
 
-See the source for the exact field grammar and sizing rules. [Street config parser](https://github.com/matt-azar/poker-solver/blob/main/include/game/street_config_text.hpp) · [Sizing rules](https://github.com/matt-azar/poker-solver/blob/main/include/game/street_config.hpp)
+[Street config parser](https://github.com/matt-azar/poker-solver/blob/main/include/game/street_config_text.hpp) · [Sizing rules](https://github.com/matt-azar/poker-solver/blob/main/include/game/street_config.hpp)

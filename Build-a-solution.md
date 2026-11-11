@@ -1,10 +1,16 @@
-Open **Build**. Use three board cards to start on the flop, four for the turn, or five for the river. **Pot** is the amount in the middle before anyone acts on that street. **Stack** is the effective stack behind. Use the same units for both.
+Open **Build**.
 
-Put the player who acts first in **OOP**. For a turn solve after a flop bet and call, give the bettor a betting range and the caller a calling range. The solve starts from those ranges.
+| Cards | Street |
+| --- | --- |
+| 3 | Flop |
+| 4 | Turn |
+| 5 | River |
 
-## Run a turn solve
+**Pot** is the amount in the middle. **Stack** is the effective stack behind. Same units for both.
 
-Use this small tree to study BB’s defense against a half-pot turn bet and BTN’s follow-up on the river. The ranges are simplified for the example.
+**OOP** acts first. **IP** acts second.
+
+## Turn example
 
 | Build field | Input |
 | --- | --- |
@@ -16,37 +22,55 @@ Use this small tree to study BB’s defense against a half-pot turn bet and BTN�
 | River IP bets | `75` |
 | Max raises / Iterations | `0` / `200` |
 
-Use **Show range text** to paste each range. Clear the other bet, raise, and donk boxes. Leave **Accuracy** and **Time limit** blank for the example. Open **Preview tree** and confirm OOP starts with Check and IP can bet 50 chips. Choose **Solve → Solve**, then open **Study**. Follow **Check → Bet 50** to see BB’s response.
+1. **Show range text**. Paste each range.
+2. Clear the other bet, raise, and donk boxes.
+3. Leave **Accuracy** and **Time limit** blank.
+4. **Preview tree**. OOP starts with Check. IP can bet 50.
+5. **Solve → Solve**.
+6. Open **Study**. Follow **Check → Bet 50**.
 
-## Enter ranges
+## Ranges
 
-Paint the grid, pick a chart from **Catalogue**, or paste range text. `KQs:0.5` gives each available suited combo half weight. To set one combo separately, put it later in the list, as in `KQs:0.5,KcQc:1`. Board cards are removed from the playable range.
+Paint the grid, pick **Catalogue**, or paste range text.
 
-## Enter sizes
+| Text | Result |
+| --- | --- |
+| `KQs:0.5` | Each available suited combo at weight 0.5 |
+| `KQs:0.5,KcQc:1` | Later token overrides that combo |
+
+Board cards are removed from the range.
+
+## Sizes
 
 | Input | Action |
 | --- | --- |
-| `33, 75` | 33% pot and 75% pot. |
-| `20c` | 20 chips. |
-| `2.5x` | Raise to 2.5 times the opponent’s total on this street. Use this in a raise box. |
-| `e` | Geometric sizing over the streets left. On the river, this is all-in. |
-| `a` | Add all-in. |
-| Blank or `-` | Skip this bet, raise, or donk option. |
+| `33, 75` | 33% pot and 75% pot |
+| `20c` | 20 chips |
+| `2.5x` | Raise to 2.5 times the opponent’s street total. Raise box. |
+| `e` | Geometric over the streets left. On the river, all-in. |
+| `a` | All-in |
+| Blank or `-` | No bet, raise, or donk on that control |
 
-A percentage raise applies to the pot after the call. If IP bets 50 into 100, a `50` raise calls 50, then adds 100. The raise is to 150.
+A percent raise uses the pot after the call. IP bets 50 into 100. A `50` raise calls 50 and adds 100. The raise-to is 150.
 
-Use **Turn donk** or **River donk** for OOP leads after IP was aggressive on the previous street of the tree. If the solve starts on the turn or river, put any opening lead in that street’s **OOP bets** box.
+**Turn donk** and **River donk** are OOP leads after IP bet the previous street. A solve that starts on the turn or river uses that street’s **OOP bets** for an opening lead.
 
-**Max raises** counts raises after the opening bet. Set it to 1 for a bet and one raise. **Preview tree** shows the actions the solver will use, including size merges, stack caps, and tree edits. Use **Force**, **Remove**, or **Add size** there to change a specific line.
+**Max raises** counts raises after the opening bet. `1` allows the opening bet and one raise.
 
-## Draft a solution with the Assistant
+**Preview tree** lists the actions after size merges, stack caps, and tree edits. **Force**, **Remove**, and **Add size** edit one line.
 
-Open **Assistant** and enter an OpenAI API key. Ask it to fill in Build with a request like `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop. The window, the questions it can answer, and undo are on [[Study assistant]].
+## Assistant
 
-## Run it longer or start a new solution
+**Assistant**. Example: `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. [[Study assistant]]
 
-**Pause** keeps a browsable solution once an iteration has finished. **Continue** adds iterations to that solution. **Solve** starts over from the current Build inputs.
+## Continue or rebuild
 
-To change the tree from a particular turn or river, open OOP’s first decision on that street and choose **Create Build spot**. The draft takes the board, reaching ranges, pot, and effective stack from that decision. Check the new tree before solving.
+| Control | Result |
+| --- | --- |
+| **Pause** | Browses the finished iterations |
+| **Continue** | More iterations on that solution |
+| **Solve** | New solve from the current Build inputs |
+
+**Create Build spot** is on OOP’s first decision of the turn or the river. The draft copies that node’s board, reaching ranges, pot, and effective stack.
 
 [[Read a solution]]

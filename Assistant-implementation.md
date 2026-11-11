@@ -4,7 +4,7 @@ Client-side Study assistant. Player page: [[Study assistant]]. UI map: [[Study U
 
 Documented against `main` at `1904b0b`. Product spec: `docs/STUDY_SETUP_ASSISTANT.md`. Pack index: `docs/ai-context/README.md`.
 
-`StudyAssistantWindow` (`desktop/src/features/assistant/StudyAssistantWindow.tsx`) calls `createOpenAiUnifiedChatClient`. `createFakeAssistantProvider` serves tests. Solve requests stay on `explorer` through the solve commands.
+`StudyAssistantWindow` (`desktop/src/features/assistant/StudyAssistantWindow.tsx`) calls `createOpenAiUnifiedChatClient`. Tests use `createFakeAssistantProvider`. Solve requests go to `explorer`.
 
 ## Turn routing
 
@@ -37,11 +37,11 @@ System text is assembled in `desktop/src/domain/assistant/contextPacks.ts` from 
 
 `STUDY_EVIDENCE_DEFERRED_TOOLS` lists `compare_runouts` and `compare_baseline_scenario`. Those names have no executor.
 
-`StudyEvidenceHost.navigateTo` is present for tests. The evidence functions in this pass leave it unused. `fetchNode` can peek one node and leave the Study selection as it is. `ensureNodeAnalysis` waits on the Study scheduler for up to 12,000 ms, polling every 120 ms.
+`StudyEvidenceHost.navigateTo` is for tests. Evidence functions do not call it. `fetchNode` reads one node and leaves the Study selection unchanged. `ensureNodeAnalysis` waits up to 12,000 ms, polling every 120 ms.
 
 ## From proposal to Build
 
-`createAssistantSession` in `workflow.ts` interprets, then `resolveAssistantProposal` in `resolve.ts` builds a `SetupDraftResult`. The session applies nothing itself. A new send cancels the run in flight.
+`createAssistantSession` in `workflow.ts` interprets. `resolveAssistantProposal` in `resolve.ts` builds a `SetupDraftResult`. Apply is the caller’s job. A new send cancels the in-flight run.
 
 The revision is frozen when the message is sent. `isStaleProposal` rejects the write if `draftRevision` has moved. The window shows "Setup changed while the assistant ran — regenerate the proposal". `commitAssistantSetup` keeps the frozen revision. The stale path returns that failure. `force` belongs to **Apply anyway**.
 
@@ -76,7 +76,7 @@ The window commits when `commitPending` succeeds, then switches the workspace to
 
 Inside Tauri the lookup is `assistant_secret_get`, then the browser key if the native store is empty. Outside Tauri the lookup is the browser key only.
 
-`desktop/src-tauri/src/lib.rs` stores the map in `assistant_secrets.json` under the app config directory and sets Unix mode `0o600` after the replace. This tree has no OS keychain store and no authenticated backend proxy.
+`desktop/src-tauri/src/lib.rs` stores the map in `assistant_secrets.json` under the app config directory. Unix mode `0o600` after replace. No OS keychain. No backend proxy.
 
 ## Context packs
 

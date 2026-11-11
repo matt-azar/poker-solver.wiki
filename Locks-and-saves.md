@@ -1,20 +1,30 @@
-## Lock an opponent tendency
+## Lock
 
-Suppose BB calls every `A8s` on the turn in the [[Build a solution]] example. See how BTN bets when that response is fixed.
+Example uses the turn solve in [[Build a solution]]. Lock BB to call every `A8s`.
 
-1. Save the original solution with **File → Save solution…**.
-2. Follow **Check → Bet 50** to BB’s decision. Open **Tree → Node locking…**.
-3. Choose **Selected combos** and select `A8s`. Set Call to `1` and Fold to `0`. Frequencies for the selected combos must sum to 1. Choose **Save & Close**.
-4. Run **Solve → Resolve locked**. Return to BTN’s turn decision and open **Compare**. The **|Δ| max** sort puts the biggest frequency changes first. In the example, locking the calls costs BB about 0.8 chips of root EV.
+1. **File → Save solution…** on the original.
+2. Follow **Check → Bet 50**. **Tree → Node locking…**
+3. **Selected combos**. Select `A8s`. Call `1`. Fold `0`. Selected rows sum to 1. **Save & Close**.
+4. **Solve → Resolve locked**. Open BTN’s turn decision. **Compare**. Sort **|Δ| max**.
 
-**Full node** applies one mix to every combo at the decision. To free a combo or a node again, use **Unlock selected** or **Unlock node**. Resolve again to study the revised constraints.
+In the example, the lock costs BB about 0.8 chips of root EV.
 
-A locked resolve starts from scratch by default. **Warm-start from current strategy** carries over training state. Compare uses the previous in-session revision as the baseline. Save the new solution under a separate filename if you want to keep both.
+| Control | Result |
+| --- | --- |
+| **Full node** | One mix for every combo at the decision |
+| **Unlock selected** | Clears the selected combos |
+| **Unlock node** | Clears the node |
+| **Warm-start from current strategy** | Keeps the training state |
+| Default resolve | Starts from zero regrets |
 
-## Try a mix without solving again
+Compare uses the previous in-session revision as the baseline. A separate filename keeps both solutions.
 
-Use **Tree → Open strategy editor** to change the mix used for browsing and EV. Clear the edit to get the trained mix back. These edits last for the session and are cleared when you continue or resolve. Use a node lock if you want the solver to adapt around a fixed strategy.
+## Strategy editor
 
-## Reopen and continue
+**Tree → Open strategy editor** changes the mix used for browsing and EV. Clear restores the trained mix. Continue and Resolve locked drop the edits. The edits are session-only.
 
-**File → Save solution…** writes a `.psol` with the tree configuration, trained state, and locks. Open it with **File → Open solution…** or from **Library → Recent solutions**. Choose **Continue** to add iterations to the saved solution.
+A node lock is the constraint **Resolve locked** trains under.
+
+## Files
+
+**File → Save solution…** writes a `.psol` with the tree, training state, and locks. **File → Open solution…** or **Library → Recent solutions** opens one. **Continue** adds iterations.

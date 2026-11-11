@@ -1,4 +1,4 @@
-## Follow a solve through the code
+## Call path
 
 1. `src/cli/street_main.cpp` runs a solve from the CLI. `src/explorer/server_http.cpp` and `server_jobs.cpp` run it for Study.
 2. `include/game/street_config.hpp` defines the tree inputs and sizing rules. `src/solver/street_batch.cpp` exposes the production engine.
@@ -30,5 +30,5 @@
 - Study UI and the Tauri shell. [[Study UI]]
 - Shipped configs, templates, and range data. [configs/](https://github.com/matt-azar/poker-solver/tree/main/configs)
 - Engine, service, and HTTP test suites. [tests/](https://github.com/matt-azar/poker-solver/tree/main/tests)
-- Timing and memory cases you can run separately from CTest. [benchmarks/](https://github.com/matt-azar/poker-solver/tree/main/benchmarks)
-- Detailed specs and engineering notes. [Documentation index](https://github.com/matt-azar/poker-solver/blob/main/docs/README.md)
+- [benchmarks/](https://github.com/matt-azar/poker-solver/tree/main/benchmarks)
+- [Documentation index](https://github.com/matt-azar/poker-solver/blob/main/docs/README.md)

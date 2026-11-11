@@ -1,17 +1,21 @@
-Hold’em Study solves heads-up no-limit Hold’em from the flop, turn, or river.
+Hold’em Study solves heads-up no-limit Hold’em. Board length is 3, 4, or 5.
 
 ## For Users
 
-- [[Install]] the Windows app.
-- [[Build a solution]] from your ranges and bet sizes, or run the turn example.
-- [[Read a solution]] to see combo frequencies, action EVs, and how the strategy changes across rivers.
-- [[Locks and saves]] covers testing an opponent tendency, comparing solutions, and saving your work.
-- [[How a solver works]] explains the algorithms involved.
-- [[Study assistant]] fills in Build from plain language and answers questions.
+- [[Install]]
+- [[Build a solution]]
+- [[Read a solution]]
+- [[Locks and saves]]
+- [[How a solver works]]
+- [[Study assistant]]
 
 ## For Developers
 
-- [[Build from source]] to run the engine, tests, and dev UI.
-- [[Command line]] and [[Config]] cover scripted solves.
-- [[Repository guide]] shows where the engine and UI code live. [[Solver internals]], [[Explorer API]], and [[Study UI]] cover their implementation.
-- [[Assistant implementation]] covers the OpenAI tools, Build writes, and Study evidence reads.
+- [[Build from source]]
+- [[Command line]]
+- [[Config]]
+- [[Repository guide]]
+- [[Solver internals]]
+- [[Explorer API]]
+- [[Study UI]]
+- [[Assistant implementation]]

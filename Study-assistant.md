@@ -1,28 +1,37 @@
 # Study assistant
 
-**Assistant** in the menu bar opens a chat window. Drag the title bar to move it, drag the corner to resize it, and press **Hide** to close it. The window is available on Study, Build, Equity, Compare, and Library.
+Menu bar **Assistant**. The window moves, resizes, and hides. It is available on Study, Build, Equity, Compare, and Library.
 
-The title reads **Study assistant**. The pill reads **OpenAI ready** when a key is saved, and **Not connected** when it is empty. The text beside the pill names the Build board, pot, and stack, and the Study decision when one is open.
+| UI | State |
+| --- | --- |
+| Title | **Study assistant** |
+| Pill | **OpenAI ready** or **Not connected** |
+| Context line | Build board, pot, stack, and the open Study decision |
 
-Example request: [[Build a solution]]. Code: [[Assistant implementation]].
+Example: [[Build a solution]]. Code: [[Assistant implementation]].
 
-## Connect a key
+## Key
 
-Paste an OpenAI API key into the box and press **Save**. **Clear key** removes it. The chat box stays disabled until a key is saved.
+Paste an OpenAI API key. **Save**. **Clear key** removes it. The compose box is disabled with no key.
 
-The Windows app writes the key to `assistant_secrets.json` in the app config directory. On Unix that file is mode 0600. A browser session stores the key in `localStorage` under `holdem-study-openai-key`. The installer contains no key.
+| Runtime | Store |
+| --- | --- |
+| Windows app | `assistant_secrets.json` in the app config directory. Unix mode 0600. |
+| Browser | `localStorage` key `holdem-study-openai-key` |
 
-## Send a message
+The installer ships no key.
 
-Ctrl+Enter sends. On a Mac, Command+Enter sends. The send button does the same. A message longer than 2,000 characters is rejected.
+## Send
 
-The transcript lasts for the session. Position and size are kept on this machine under `holdem-study-help-chat-v1`.
+Ctrl+Enter sends. Command+Enter on a Mac. The send button sends. Limit 2,000 characters.
+
+The transcript lasts for the session. Position and size are stored in `holdem-study-help-chat-v1`.
 
 ## Open decision
 
-Help requests return chat text. Build stays as it is.
+Help requests return chat text. Build is unchanged.
 
-Requests about the open Study decision read that node:
+Reads on the open Study node:
 
 | Read | Fields |
 | --- | --- |
@@ -30,7 +39,7 @@ Requests about the open Study decision read that node:
 | Bluff candidates | Combo, bet frequency, EV, equity |
 | Selected hand | Strategy, mixed EV, per-action EV, equity |
 
-EV and equity columns use the values Study has loaded for that node. The load wait is 12 seconds. The selected node stays put. A node change during the request drops that read.
+EV and equity are the values loaded for that node. Wait limit 12 seconds. The selected node is unchanged. A node change during the request drops the read.
 
 Bluff-candidate defaults:
 
@@ -39,56 +48,62 @@ Bluff-candidate defaults:
 | Equity | Node equity under 0.30 |
 | Bet frequency | At least 0.01 |
 | Reach | At least 0.005 |
-| Rows | 15, cap 25 |
-| Sort | Bet frequency, highest first |
+| Rows | 15. Cap 25. |
+| Sort | Bet frequency, descending |
 
-After-call equity is on **Value / Bluffs**. Runout rows are on **Compare runouts**.
+**Value / Bluffs** shows After-call equity. **Compare runouts** shows runout rows.
 
 | Input | Result |
 | --- | --- |
 | `How do I set the stack to 150?` | Chat text. Build unchanged. |
-| `Can you set the stack to 150?` | Build stack set to 150. |
+| `Can you set the stack to 150?` | Build stack 150. |
 
-## Fill in Build
+## Build writes
 
-An explicit request writes the Build draft. The window then switches to Build, and the chat lists each field that changed, with the value before and the value after.
+A setup request writes the Build draft, switches to Build, and lists each changed field with the value before and after.
 
-Examples:
+| Input |
+| --- |
+| `Set up CO vs BB SRP with 100NL ranges` |
+| `Set up CO vs BB SRP` |
+| `Change the flop to As 7d 2c` |
+| `Use 33% and 75% flop bets for IP` |
+| `Duplicate this setup at 150bb` |
+| `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb` |
 
-- `Set up CO vs BB SRP with 100NL ranges`
-- `Set up CO vs BB SRP`
-- `Change the flop to As 7d 2c`
-- `Use 33% and 75% flop bets for IP`
-- `Duplicate this setup at 150bb`
-- `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`
+A new study requires pot type `SRP`, `3BP`, or `4BP`. A missing pot type returns a question for one of those three.
 
-A new study needs a pot type: SRP, 3BP, or 4BP. Leave it out and the assistant asks which one.
+| Omitted on create | Value |
+| --- | --- |
+| Stack | 100bb |
+| Stakes label | cEV |
+| `100NL` | Catalogue stakes label |
 
-`100NL` sets the catalogue stakes label. A new study with no stack uses 100bb. A new study with no stakes label uses cEV. `rakeRate` and `rakeCap` change when the request sets them.
+`rakeRate` and `rakeCap` change when the request sets them.
 
-For a 100bb CO vs BB single-raised pot with a 2.5bb open, the draft pot is 5.5bb and the stack behind is 97.5bb. That pot is the small blind (0.5bb) plus the 2.5bb open plus the BB call. Check the pot, the stack, and the range source on Build before you solve.
+100bb CO vs BB SRP, 2.5bb open, BB calls: pot 5.5bb, stack 97.5bb. The pot is 0.5bb + 2.5bb + 2.5bb.
 
-Ranges are chosen in this order:
+Range source, in order:
 
-1. Seat-and-action charts composed into an OOP range and an IP range, when the pot type and both positions are known and those charts exist.
-2. A catalogue entry you name, when the id matches.
-3. A linear blend of two catalogue packs that sit on either side of the target stack. The packs need the same seats, pot type, and rake label. A target outside those two stacks is rejected.
-4. Range text proposed by the model. Build's range parser checks it. The chat marks the source as model-generated. Read the weights before you solve.
+1. Seat-and-action charts composed into OOP and IP, when pot type, both positions, and the charts exist.
+2. Named catalogue id on an exact match.
+3. Linear blend of two catalogue packs around the target stack. Same seats, pot type, and rake label. A target outside the two stacks is rejected.
+4. Model range text. The Build range parser checks it. Provenance `model_generated`.
 
-A write that goes through lands immediately. If the write is blocked, **Apply to Build** appears. A conflict also shows **Apply anyway**. **Dismiss** drops the pending write.
+A passing write updates Build immediately. A blocked write shows **Apply to Build**. A conflict also shows **Apply anyway**. **Dismiss** drops the pending write.
 
-A Build edit during the request rejects the write. The message is `Setup changed while the assistant ran — regenerate the proposal`.
+A Build edit during the request rejects the write. Message: `Setup changed while the assistant ran — regenerate the proposal`.
 
 ## Undo
 
-**Undo** restores each field from the last assistant write while that field still equals the written value. A field changed after the write stays at the later value. The message lists those fields.
+**Undo** restores fields from the last assistant write that still equal the written value. Fields changed later stay at the later value. The message lists those fields.
 
 Solve, Pause, Stop, and Continue are on the Solve menu.
 
-## What reaches OpenAI
+## OpenAI payload
 
-The solve runs on your machine. The chat request goes to OpenAI. The default model is `gpt-4.1-mini`.
+The solve runs locally. The chat request goes to OpenAI. Default model `gpt-4.1-mini`.
 
-The request sends the message, a Build summary (board, pot, stack, solve rake, range preview), catalogue ids and labels, and the open Study decision. A read of that decision also sends the loaded frequencies, EV, and equity.
+Sent: the message, Build summary (board, pot, stack, solve rake, range preview), catalogue ids and labels, and the open Study decision. A node read also sends the loaded frequencies, EV, and equity.
 
 Catalogue loads send the profile id. Model-generated ranges send the range text. The app parses that text before Build accepts it.

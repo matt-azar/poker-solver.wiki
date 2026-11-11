@@ -20,7 +20,7 @@ ctest -C Release --output-on-failure
 Pop-Location
 ```
 
-The Visual Studio build puts executables under `build/Release`. To build a single program, pass `--target` with its name. [[Command line]]
+Visual Studio executables are under `build/Release`. One program: `--target NAME`. [[Command line]]
 
 ## Run Study against the local engine
 
@@ -30,7 +30,7 @@ Start the engine from the repository root.
 ./build/explorer --port 8765
 ```
 
-On Windows, run `.\build\Release\explorer.exe --port 8765`. In a second terminal, start the UI.
+Windows: `.\build\Release\explorer.exe --port 8765`. Second terminal:
 
 ```sh
 cd desktop
@@ -38,6 +38,6 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Vite forwards `/api` to `127.0.0.1:8765`. Run `npm test` from `desktop/` for the UI tests. Run `npm run build` there to write `desktop/dist`, which `explorer` can serve on port 8765.
+Open `http://127.0.0.1:5173`. Vite forwards `/api` to `127.0.0.1:8765`. UI tests: `npm test` in `desktop/`. `npm run build` writes `desktop/dist`. `explorer` serves that directory on port 8765.
 
-For the packaged Windows app, see [[Install]]. For packaging changes, see the [desktop build notes](https://github.com/matt-azar/poker-solver/blob/main/docs/DESKTOP_UI.md#desktop-packaging).
+Packaged app: [[Install]]. Packaging: [desktop build notes](https://github.com/matt-azar/poker-solver/blob/main/docs/DESKTOP_UI.md#desktop-packaging).

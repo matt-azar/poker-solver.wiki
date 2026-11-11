@@ -4,11 +4,11 @@ Counterfactual regret minimization (CFR) trains a strategy for each combo in a b
 
 ## 1. Build the game
 
-A postflop solve starts with a board, a pot, a stack behind, and two ranges. The sizes you enter determine the betting options. On the flop and turn, the tree also branches on the cards still to come. The hand ends at a fold or showdown, where the solver can count the chips won or lost.
+A postflop solve has a board, a pot, a stack behind, and two ranges. The size lists are the betting options. Flop and turn trees also branch on the cards still to come. The hand ends at a fold or showdown.
 
 The **public node** is the board and line so far. A player also knows their own combo. The histories consistent with that information form an **information set**. CFR keeps one row of action frequencies for the whole set. If two deals differ only in the opponent’s hand, the player uses the same mix in both.
 
-Use this river with zero rake. The two OOP combos have equal weight and both are compatible with IP’s kings.
+Example river. Zero rake. The two OOP combos have equal weight. Both are compatible with IP’s kings.
 
 | Input | Value |
 | --- | --- |
@@ -20,7 +20,7 @@ Use this river with zero rake. The two OOP combos have equal weight and both are
 | River IP bets | Blank |
 | Max raises | `0` |
 
-OOP has two strategy rows, one for top set and one for a pair of fives. If OOP bets, IP has one call frequency with middle set. It applies whether OOP is value betting or bluffing.
+OOP has one strategy row for `AcAd` and one for `5c5d`. After an OOP bet, IP has one call frequency for `KsKc`.
 
 ```mermaid
 flowchart TD
@@ -43,7 +43,7 @@ The payoffs below count chips from the decision onward. A winner gets the pot le
 
 IP’s call is worth −50 against aces and +150 against fives. In this tree the solver treats half the starting pot as each player’s prior investment. Subtract 50 from the values above to express them in root-centered chips. The shift leaves the differences between actions intact.
 
-Suppose every row starts 50/50. IP calls half the time. Betting with fives is worth $0.5(100)+0.5(-50)=25$ chips. Checking is worth 0. The current mix is worth 12.5. Taking the bet every time at this decision would gain 12.5 over that mix. Checking every time would give up 12.5.
+Initial mix: 50% on each action. IP calls 50%. Betting with fives is worth $0.5(100)+0.5(-50)=25$ chips. Checking is worth 0. The mix is worth 12.5. Always betting gains 12.5 over the mix. Always checking loses 12.5.
 
 In general, if $Q_I(a)$ is the action EV at information set $I$ and $\sigma(I,a)$ is the frequency of action $a$, the mixed value is
 
@@ -51,7 +51,7 @@ $$
 V_I=\sum_a \sigma(I,a)Q_I(a).
 $$
 
-Evaluate every legal action, even one with zero frequency. Its value is needed to compute the regret of skipping it.
+Action EV is computed for every legal action, including frequency 0.
 
 ## 3. Counterfactual reach
 
@@ -69,7 +69,7 @@ $$
 r_I(a)=Z_I\bigl(Q_I(a)-V_I\bigr).
 $$
 
-Say OOP always checks a certain flop combo in the current strategy. The solver can still evaluate it on a turn after OOP bets and IP calls. If a particular compatible deal has chance weight 0.10 and IP calls 40%, that history has counterfactual weight 0.04. A 5-chip improvement there adds 0.20 to the regret. The update leaves out OOP’s own flop betting frequency. Otherwise that turn row would learn nothing until OOP started betting the flop with the combo.
+Example. OOP’s current flop frequency for a combo is 0. A turn history after a bet and a call is still evaluated. Chance weight 0.10 and an IP call of 40% give counterfactual weight 0.04. A 5-chip improvement adds 0.20 to the regret. The update omits OOP’s own flop frequency.
 
 In the river game, OOP’s counterfactual weight at each starting row is 0.5, the probability of being dealt that combo. At IP’s decision each OOP hand contributes 0.5 times its bet frequency. If the opponent and chance give the row zero weight, its regret totals get no increment on that pass.
 
@@ -104,26 +104,19 @@ After flooring, both rows are $(0,6.25)$, so both combos now bet every time. IP 
 
 ### Iteration 2
 
-Aces still prefer to bet. Their bet is worth 150, so checking loses another $0.5(50)=25$ in regret and its total stays at zero. The bet total stays at 6.25.
+Aces bet. Bet EV is 150. Check regret increases by $0.5(50)=25$. The check total stays 0. The bet total stays 6.25.
 
 Fives are currently always betting into a call, worth −50. Switching to check saves 50, worth $0.5(50)=25$ in regret. The fives’ row becomes $(25,6.25)$, which gives betting 20% of the frequency.
 
 IP now sees a bet on $0.5(1)+0.5(0.2)=0.6$ of hands. The fives account for $0.1/0.6=1/6$ of those bets. Calling is worth $150(1/6)-50(5/6)=-50/3$. IP still calls every time on this pass, so folding gains $50/3$ relative to that mix. The fold regret grows by $0.6(50/3)=10$. The call total stays at 25, giving IP a new call frequency of $25/(10+25)=5/7$.
 
-**Try it.** Use IP’s new call frequency of $5/7$ to compute the fives’ bet frequency after the next OOP pass.
-
-<details>
-<summary>Answer</summary>
-
-Betting is worth $100-150(5/7)=-50/7$. The current mix bets 20%, so it is worth $-10/7$. Multiply each action’s gain over the mix by 0.5 to get increments of $+5/7$ for Check and $-20/7$ for Bet. Both updated totals are positive. The new row is $(180/7,95/28)$, so the fives bet $19/163$, about 11.7%.
-
-</details>
+Next OOP pass, with IP calling $5/7$. Betting is worth $100-150(5/7)=-50/7$. The 20% mix is worth $-10/7$. Increments, times reach 0.5, are $+5/7$ for Check and $-20/7$ for Bet. The new row is $(180/7,95/28)$. Fives bet $19/163$, about 11.7%.
 
 ## 6. Average the strategy
 
 The frequencies that train the next iteration come from regret matching. The frequencies you browse in Study come from accumulated play. Save each seat’s frequencies as used on its pass, before updating its regrets.
 
-Suppose a combo reaches a decision 10% of the time through its own actions in one iteration and always bets there. In a second equally weighted iteration it reaches 90% of the time and always checks. Give each iteration 100 starts. Ten visits come from the first and 90 from the second, so the average bets 10%.
+Example. Iteration weights are equal. A combo reaches on 10% of its own actions and always bets, then reaches on 90% and always checks. Per 100 starts, 10 visits bet and 90 check. The average bets 10%.
 
 Write $\pi_i^t(I)$ for own reach at that row on iteration $t$, and $\alpha_t$ for the iteration’s weight. The average is
 
@@ -146,14 +139,7 @@ To mix with kings, IP needs calling to be worth the same as folding. The call EV
 
 Each row is now a best response to the other player. Aces bet every time, fives bet one third of the time, and kings call two thirds of the time. OOP makes $100+50(2/3)$ with aces and 0 with fives. The average is $200/3$ chips from the river decision onward, or $50/3$ chips of root-centered EV.
 
-**Try it.** Change the bet to 100. Find the kings’ call frequency, the fraction of fives that bet, and the fraction of bets that are bluffs.
-
-<details>
-<summary>Answer</summary>
-
-The fives’ bet EV is $100-200p$, so $p=1/2$. The kings’ call EV is $200q-100(1-q)$, so $q=1/3$. Since $q=b/(1+b)$, the fives bet half the time.
-
-</details>
+Same tree with a bet of 100. Fives’ bet EV is $100-200p$, so kings call $p=1/2$. Kings’ call EV is $200q-100(1-q)$, so the bluff share is $q=1/3$. Fives bet half the time.
 
 ## 8. Measure accuracy
 
@@ -171,7 +157,7 @@ The Nash gap is 25 chips. **Accuracy** is half the gap, here 12.5 chips or 12.5%
 The gap is a root measure for the ranges and sizes you chose. A 10-chip improvement on a line reached once in a thousand hands adds 0.01 chips at the root if you change just that decision. When you study a particular line, check the action EVs of the exact combo. At equilibrium, two actions that a reaching combo mixes have equal EV.
 
 <details>
-<summary>Why minimizing regret leads to equilibrium</summary>
+<summary>Regret bound</summary>
 
 For simultaneous vanilla CFR, let $E_i(T)$ be player $i$’s total regret relative to the best fixed strategy in hindsight over $T$ iterations. The deviation can change the whole strategy. CFR bounds $E_i(T)$ by adding up the largest positive regret in each of player $i$’s information sets. Regret matching bounds those terms by order $\sqrt{T}$ for a fixed finite game.
 
@@ -189,8 +175,8 @@ The right-hand side is bounded by a constant times $1/\sqrt{T}$. The engine meas
 
 Enter the inputs in [section 1](#1-build-the-game) on a fresh **Build** draft. Leave the raise and other bet boxes blank. Use **CFR+** in Settings and leave **Accuracy** and **Time limit** blank for these runs.
 
-1. Set **Iterations** to 1 and run **Solve**. In **Study**, open `AA` and `55` at the root. Follow **Bet 50** and open `KK` to see the call frequency.
-2. Set **Iterations** to 2 and run a fresh **Solve**. The strategy should show the two-iteration averages.
+1. Set **Iterations** to 1 and run **Solve**. In **Study**, open `AA` and `55` at the root. Follow **Bet 50** and open `KK` for the call frequency.
+2. Set **Iterations** to 2 and run a fresh **Solve**. Study shows the two-iteration averages.
 3. Run a fresh solve with 4,000 iterations and compare it with the equilibrium above.
 
 | Iterations | Aces bet | Fives bet | Kings call | Nash gap (chips) |

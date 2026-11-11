@@ -1,6 +1,6 @@
-Hold’em Study is the React app in `desktop/`. It sends solve and inspection requests to `explorer`. In the Windows app, Tauri starts the bundled engine before the client connects. In development, run the engine and Vite in separate terminals. [[Build from source]]
+React app in `desktop/`. Solve and inspection requests go to `explorer`. The Windows app starts the bundled engine from Tauri before the client connects. Development runs the engine and Vite in two terminals. [[Build from source]]
 
-## Where to make a change
+## Source
 
 | Behavior | Start here |
 | --- | --- |
@@ -14,18 +14,18 @@ Hold’em Study is the React app in `desktop/`. It sends solve and inspection re
 
 Paths in the table are under [desktop/src](https://github.com/matt-azar/poker-solver/tree/main/desktop/src).
 
-## Keep the draft and the solve separate
+## Draft and solution
 
-Build edits the `SpotDraft`. The engine keeps the configuration and strategy of the published solution. Changing a Build range or size changes the next solve. Study reads the current solution’s configuration and node data.
+Build edits `SpotDraft`. The published solution keeps its own configuration and strategy. The next solve uses the current draft. Study reads the published solution.
 
-Use the node payload’s child IDs to navigate. The status poll tracks the solve, and the selected-node request supplies the matrix. Study requests EV and equity when a decision opens. Keep those results tied to the solution, node, and analysis revision so a late result for the previous selection stays off the current matrix. [[Explorer API]]
+Navigation uses child IDs on the node payload. Status polls track the solve. The selected-node request supplies the matrix. EV and equity load when a decision opens. Cached results are keyed by solution, node, and `analysis_revision`. [[Explorer API]]
 
-Action values arrive in the root-centered basis. The EV display setting converts them to the local basis in the client. The reaching weights and the blocker-adjusted marginals serve different purposes. Use the former when transferring ranges into Build or Equity and the latter when aggregating strategy frequencies. [[Solver internals]]
+`/values` are root-centered. The EV display setting converts them to local EV in the client. Range transfer into Build or Equity uses reaching weights. Frequency aggregation uses blocker-adjusted marginals. [[Solver internals]]
 
 ## Assistant
 
-The Assistant window uses the OpenAI provider configured in the app. Setup requests go through the draft transaction path. Study questions can use the current decision’s strategy and, once available, its EV and equity. Tools, resolve order, and credentials are on [[Assistant implementation]].
+OpenAI provider. Setup requests go through the draft transaction. Node reads use the open decision’s strategy, EV, and equity when loaded. [[Assistant implementation]]
 
-## Test the path you changed
+## Tests
 
-Run `npm test` for the client and `poker_http_tests` for the engine workflow. For file dialogs, engine startup, or an installer change, run the packaged Windows app. The installer workflow builds the UI and bundles the engine that belongs to that build. [Windows installer workflow](https://github.com/matt-azar/poker-solver/blob/main/.github/workflows/windows-installer.yml)
+`npm test` for the client. `poker_http_tests` for the engine workflow. File dialogs, engine startup, and the installer: packaged Windows app. [Windows installer workflow](https://github.com/matt-azar/poker-solver/blob/main/.github/workflows/windows-installer.yml)

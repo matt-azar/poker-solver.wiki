@@ -8,7 +8,7 @@ curl -sS http://127.0.0.1:8765/api/solve \
 curl -sS http://127.0.0.1:8765/api/status
 ```
 
-Use `solution_id` and `root_node_id` from the finished status to request the root. Follow the child IDs returned by the node endpoint. A job ID identifies a run. A solution ID identifies the published state you can browse or continue.
+Finished status includes `solution_id` and `root_node_id`. Child IDs are on the node payload. A job ID is one run. A solution ID is the published state.
 
 ## Setup and training
 
@@ -26,7 +26,7 @@ The job’s `accuracy` is a target in fractions of the starting pot. Status repo
 
 ## Browse and analyze
 
-Use `/api/solutions/{id}/nodes/{node_id}` as the prefix for these requests.
+Prefix: `/api/solutions/{id}/nodes/{node_id}`.
 
 | Method and suffix | Result |
 | --- | --- |
@@ -53,7 +53,7 @@ The individual values, equity, and runout routes can return 202 while work is pe
 | `POST /api/solutions/{id}/save`, `POST /api/open` | Write or load a `.psol`. The body supplies `path` on the engine’s filesystem. |
 | `GET /api/recent-solutions` | List recent checkpoint paths. |
 
-The file endpoints operate on local paths. Keep the explorer bound to loopback.
+File endpoints take local paths. The listen address is `127.0.0.1`.
 
 ## Presets and standalone equity
 
@@ -61,4 +61,4 @@ Read presets from `GET /api/templates` and `GET /api/ranges`. Append an ID to re
 
 Start a standalone calculation with `POST /api/equity/jobs`. Use `GET /api/equity/jobs/{id}` for progress, append `/result` for the result, or send `POST /api/equity/jobs/{id}/cancel` to stop it.
 
-See the [HTTP implementation](https://github.com/matt-azar/poker-solver/blob/main/src/explorer/server_http.cpp) and [workflow test](https://github.com/matt-azar/poker-solver/blob/main/tests/unit/test_explorer_workflow.cpp) for request validation and lifecycle cases.
+[HTTP implementation](https://github.com/matt-azar/poker-solver/blob/main/src/explorer/server_http.cpp) · [workflow test](https://github.com/matt-azar/poker-solver/blob/main/tests/unit/test_explorer_workflow.cpp)
