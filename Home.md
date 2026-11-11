@@ -6,8 +6,8 @@ Hold’em Study solves heads-up no-limit Hold’em from the flop, turn, or river
 - [[Build a solution]] from your ranges and bet sizes, or run the turn example.
 - [[Read a solution]] to see combo frequencies, action EVs, and how the strategy changes across rivers.
 - [[Locks and saves]] covers testing an opponent tendency, comparing solutions, and saving your work.
-- [[How a solver works]] walks through two CFR+ iterations and an equilibrium you can compute by hand.
-- [[Study assistant]] fills in Build from a sentence and answers questions about the open decision.
+- [[How a solver works]] explains the algorithms involved.
+- [[Study assistant]] fills in Build from plain language and answers questions.
 
 ## For Developers
 
