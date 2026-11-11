@@ -24,7 +24,7 @@ Action values arrive in the root-centered basis. The EV display setting converts
 
 ## Assistant
 
-The Assistant window uses the OpenAI provider configured in the app. Setup requests go through the draft transaction path. Study questions can use the current decision’s strategy and, once available, its EV and equity. See the [assistant implementation notes](https://github.com/matt-azar/poker-solver/blob/main/docs/STUDY_SETUP_ASSISTANT.md).
+The Assistant window uses the OpenAI provider configured in the app. Setup requests go through the draft transaction path. Study questions can use the current decision’s strategy and, once available, its EV and equity. Tools, resolve order, and credentials are on [[Assistant implementation]].
 
 ## Test the path you changed
 

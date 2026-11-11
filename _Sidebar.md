@@ -7,6 +7,7 @@
 - [[Read a solution]]
 - [[Locks and saves]]
 - [[How a solver works]]
+- [[Study assistant]]
 
 **For Developers**
 
@@ -17,5 +18,6 @@
 - [[Solver internals]]
 - [[Explorer API]]
 - [[Study UI]]
+- [[Assistant implementation]]
 
 [Repository](https://github.com/matt-azar/poker-solver)

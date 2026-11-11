@@ -41,7 +41,7 @@ Use **Turn donk** or **River donk** for OOP leads after IP was aggressive on the
 
 ## Draft a solution with the Assistant
 
-Open **Assistant** and enter an OpenAI API key. Ask it to fill in Build with a request like `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop.
+Open **Assistant** and enter an OpenAI API key. Ask it to fill in Build with a request like `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. Check the range source, pot, stack, and sizes before solving. Specify the solve’s rake rate and cap separately if you want rake applied postflop. The window, the questions it can answer, and undo are on [[Study assistant]].
 
 ## Run it longer or start a new solution
 
