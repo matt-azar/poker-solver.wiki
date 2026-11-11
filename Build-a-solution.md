@@ -1,76 +1,121 @@
-Open **Build**.
+# Build a solution
 
-| Cards | Street |
+The center of the menu bar has **Study**, **Build**, **Equity**, **Compare**, and **Library**. Click **Build**.
+
+A new session opens with this draft:
+
+| Field | Value |
 | --- | --- |
-| 3 | Flop |
-| 4 | Turn |
-| 5 | River |
+| Board | `Ah Kd 7c 4s 2h` |
+| Pot | `100` |
+| Stack | `200` |
+| OOP | `AA` |
+| IP | `KK` |
+| Bet, raise, and donk boxes | empty |
+| Max raises | `1` |
+| Merge threshold (%) | `10` |
+| Pot cap | `0` |
+| Iterations | `200` |
+| Accuracy (pot fraction) | empty. Placeholder `off`. |
+| Time limit (s) | empty. Placeholder `off`. |
 
-**Pot** is the amount in the middle. **Stack** is the effective stack behind. Same units for both.
+OOP acts first on each street. IP acts second. Both players use **Stack**. **Pot** is the chips already in the middle. Use the same unit in both boxes.
 
-**OOP** acts first. **IP** acts second.
+## Run the opening draft with one bet
 
-## Turn example
+1. Under **Betting tree**, in **River OOP bets**, type `50`.
+2. Click **Preview tree**.
+3. Click **Refresh preview**.
+4. The root lists Check and a bet of half the pot.
+5. Click **Solve** on the status bar, or open the **Solve** menu and click **Solve**. Press `S` when the cursor is outside a text box.
+6. The status bar shows **Building**, then **Solving**, with **Iter**, **EV**, and **Nash**.
+7. When the phase reads **Complete**, click **Study**.
 
-| Build field | Input |
+[[Read a solution]] uses this spot.
+
+**Pause**, **Continue**, and **Stop** are on the status bar and in the **Solve** menu. **Pause** finishes the current iteration and leaves a solution you can browse. **Continue** adds iterations. **Stop** ends the run. **Solve** starts a new run from the current Build draft. A second **Solve** stays disabled while one is running.
+
+If **Solve** is disabled, the red list at the top of Build names the missing field. An empty **Board** shows `Required for a postflop solve`.
+
+## Enter a different hand
+
+| Field | What to type |
 | --- | --- |
-| Board | `Ks 8h 4s 2d` |
-| Pot / Stack | `100` / `300` |
-| OOP range (BB) | `KQ,KJ,88,44,A8s,AsJs,AsTs,76s` |
-| IP range (BTN) | `AA,AK,KQ,KK,88,44,AsQs,AsJs,QJs,JTs` |
-| Turn IP bets | `50` |
-| River IP bets | `75` |
-| Max raises / Iterations | `0` / `200` |
+| Board | 3, 4, or 5 cards, separated by spaces. `Ks 8h 4s` is a turn. `Ks 8h 4s 2d` is the turn with the turn card. Five cards is a river. |
+| Pot | Chips in the middle before the first action of this solve. |
+| Stack | Chips behind for each player. |
+| Max raises | Raises after the first bet of a street. `0` allows bets and no raises. `1` allows one raise. |
 
-1. **Show range text**. Paste each range.
-2. Clear the other bet, raise, and donk boxes.
-3. Leave **Accuracy** and **Time limit** blank.
-4. **Preview tree**. OOP starts with Check. IP can bet 50.
-5. **Solve → Solve**.
-6. Open **Study**. Follow **Check → Bet 50**.
+Ranges are under **Ranges**. Each side has **Catalogue**, **Show range text**, **Clear**, **Undo**, and **Redo**. **Swap** exchanges OOP and IP.
 
-## Ranges
+1. Click **Show range text** on OOP.
+2. Replace the text. Repeat for IP.
+3. Or click **Catalogue** and pick a chart. That chart replaces the range text.
+4. Or paint the 13×13 grid. **Paint weight** is the weight of the next paint. Click a cell that already has that weight to clear it.
 
-Paint the grid, pick **Catalogue**, or paste range text.
+Range text examples:
 
 | Text | Result |
 | --- | --- |
+| `AA,KK` | Those hands at full weight |
 | `KQs:0.5` | Each available suited combo at weight 0.5 |
-| `KQs:0.5,KcQc:1` | Later token overrides that combo |
+| `KQs:0.5,KcQc:1` | The later token sets `KcQc` |
 
-Board cards are removed from the range.
+Cards on the board are removed from the range.
 
-## Sizes
+**Open ranges in Equity** copies the board and both ranges into the **Equity** tab.
 
-| Input | Action |
+## Bet sizes
+
+Boxes, in order:
+
+- Flop OOP bets, Flop IP bets, Flop OOP raises, Flop IP raises
+- Turn OOP bets, Turn IP bets, Turn OOP raises, Turn IP raises, Turn donk
+- River OOP bets, River IP bets, River OOP raises, River IP raises, River donk
+
+There is no flop donk box.
+
+Separate sizes with commas. `50 75` is rejected. `50, 75` is two sizes.
+
+| Token | Result |
 | --- | --- |
-| `33, 75` | 33% pot and 75% pot |
+| `50` or `50%` | 50% of the pot |
+| `150` | 150% of the pot |
+| `0.5` | Half pot |
 | `20c` | 20 chips |
-| `2.5x` | Raise to 2.5 times the opponent’s street total. Raise box. |
-| `e` | Geometric over the streets left. On the river, all-in. |
+| `2.5x` | 2.5 times the bet being faced. Use this in a raise box. |
+| `e` | Geometric size over the streets left, including this street. On the river, all-in. |
+| `2e`, `3e` | That many geometric sizes |
 | `a` | All-in |
-| Blank or `-` | No bet, raise, or donk on that control |
+| empty bet box | Check only |
+| empty raise box | No raises |
+| empty donk box | No donk |
+| `-` | Empty list, same as an empty box |
 
-A percent raise uses the pot after the call. IP bets 50 into 100. A `50` raise calls 50 and adds 100. The raise-to is 150.
+A percent raise uses the pot after the call. IP bets 50 into a pot of 100. A raise of `50` calls 50 and adds 100. The raise-to is 150.
 
-**Turn donk** and **River donk** are OOP leads after IP bet the previous street. A solve that starts on the turn or river uses that street’s **OOP bets** for an opening lead.
+**Turn donk** and **River donk** are used when IP bet the previous street and OOP is first to act. On a solve that starts on the turn or the river, an opening lead goes in that street’s **OOP bets** box.
 
-**Max raises** counts raises after the opening bet. `1` allows the opening bet and one raise.
+**Pot cap** `0` leaves the cap off. **No 3-bet** limits the street to a bet and a call or fold after one raise. **Merge threshold (%)** `0` turns merging off. The opening value is `10`.
 
-**Preview tree** lists the actions after size merges, stack caps, and tree edits. **Force**, **Remove**, and **Add size** edit one line.
+**Save tree** and **Open tree** open **Betting trees**. A saved tree stores sizes and line edits. It leaves the board, the ranges, and the stop fields alone.
 
-## Assistant
+## Preview tree
 
-**Assistant**. Example: `CO vs BB SRP, 100bb, flop Ks 8h 4s, CO opens 2.5bb`. [[Study assistant]]
+**Preview tree** starts collapsed. Expand it and click **Refresh preview**.
 
-## Continue or rebuild
+Each decision lists its actions with **Force**, **Remove**, and **Add size…**. Those buttons add a line under **Applied edits**. **Drop** removes one line. **Clear edits** removes all of them. **Solve** uses the edits.
 
-| Control | Result |
+The preview also shows **Plan peak** and **Budget**. **over budget** means the tree is above the memory setting.
+
+## Stop fields
+
+| Field | Effect |
 | --- | --- |
-| **Pause** | Browses the finished iterations |
-| **Continue** | More iterations on that solution |
-| **Solve** | New solve from the current Build inputs |
+| Iterations | Maximum iterations |
+| Accuracy (pot fraction) | Stop when accuracy is at or below this fraction of the pot. Empty is off. `0.005` is 0.5% of the pot. |
+| Time limit (s) | Stop after this many seconds, at an iteration boundary. Empty is off. |
 
-**Create Build spot** is on OOP’s first decision of the turn or the river. The draft copies that node’s board, reaching ranges, pot, and effective stack.
+The gear at the right of the menu bar opens **Settings**. **Algorithm** is `CFR+`, `Vanilla CFR`, or `DCFR`. **EV display** is `Local EV (Fold = 0)` or `Global EV (root-centered)`. **Threads** and **Memory MiB** are in the same dialog.
 
 [[Read a solution]]

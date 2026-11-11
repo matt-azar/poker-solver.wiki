@@ -1,65 +1,98 @@
-**Study**. The matrix is the player to act.
+# Read a solution
 
-Click an action above the matrix to follow it. The action history goes back. Click a hand class for suit combos under **Hands**.
+Click **Study** in the center of the menu bar after a solve reaches **Complete**.
 
-## Strategy and EV
+This page uses the spot from [[Build a solution]]: river `Ah Kd 7c 4s 2h`, pot 100, stack 200, OOP `AA`, IP `KK`, **River OOP bets** `50`.
 
-Turn example from [[Build a solution]]. Follow **Check → Bet 50**. Open `A8s`. At 200 iterations of CFR+:
+## The screen
 
-| Combo | Action |
+Top strip: board, **Pot**, **Stack / SPR**, **To act**, **Line**.
+
+Under that, the action history. Click an earlier step to go back.
+
+The grid is the player to act. Buttons above the grid are the actions at this node. Click one to follow it.
+
+The right side is **Actions**, then **Hands**. Click a cell. **Hands** lists the suit combos in that cell.
+
+The bottom panel is the lower dock. **View → Show lower dock** opens it if it is hidden. Tabs:
+
+| Tab | Contents |
 | --- | --- |
-| `As8s` | Call almost always |
-| `Ac8c`, `Ad8d` | Fold almost always |
+| Compare runouts | The same line on each turn or river card |
+| Equity | Equity histogram and hands in a band |
+| Categories | Made hands, or draw tags on a flop or turn |
+| Value / Bluffs | Hands that bet or raise |
 
-The cell frequency is the reach-weighted average of those combos.
+**View → Dual range layout** shows both matrices. **View → Single matrix** returns to one.
 
-| Label | Value |
+## Follow the bet
+
+1. **To act** reads OOP. The grid is aces.
+2. Click the bet button above the grid.
+3. **To act** reads IP. The grid is kings.
+4. Click a cell. **Hands** lists `KsKc` and the other king combos that the board allows. The board uses `Kd`, so that combo is absent.
+
+**Strategy**, **Range**, and **EV** sit above the grid.
+
+| Button | Grid |
 | --- | --- |
-| **Actions** | Frequency across the acting range |
-| **Range** | Hands that reach the node |
-| Reach, action frequency 0 | 0% for that action |
-| Reach 0 | No frequency |
+| Strategy | Action frequencies |
+| Range | Weight of hands that reach the node |
+| EV | Action EV. Disabled on a deal or a showdown. |
 
-**Overlay → EV** or **EV+Eq**. EV and equity load when a decision opens. Strategy can show first.
+A hand that reaches and takes an action 0% of the time shows 0 for that action. A hand with no reach shows no frequency.
 
-| Quantity | Definition |
+## EV and equity
+
+**Overlay** is next to the mode buttons.
+
+| Overlay | Cell text |
 | --- | --- |
-| Action EV | That action once, then the solved strategies |
-| Mixed EV | Action EVs weighted by that combo’s frequencies |
-| **Local EV** | Fold is 0 |
-| **Global EV** | From the root, including earlier investment |
+| Off | Frequencies only |
+| EV | Action EV |
+| Eq | Equity |
+| EV+Eq | Both |
 
-**Settings → Open settings → EV display** switches Local and Global.
+`EV…` or `Eq…` means that number is still loading. **Color** tints cells by the overlay. **Weight fill** sets the cell height from the range weight.
 
-## Runouts
+**Settings** (the gear) → **EV display**:
 
-Continue **Check → Bet 50 → Call**. Before the river, **Runouts → Refresh**. OOP and IP EV by card.
-
-In the example, BB’s EV from the start of the turn solve is about +59 chips on `Qs` and +17 on `Qc`.
-
-Click `Qs`. Follow BB’s check. **Compare cards** holds the line and lists BTN’s bet frequency on each river. `Qs` and `Qc` both have a 200-chip pot and a 150-chip bet. Click a row to open that river.
-
-## Equity, categories, value
-
-Equity is the showdown share of the pot for the reaching ranges. A tie is half.
-
-**Equity** in the lower panel lists a range and its bands. Click a band for the hands. **Open in Equity** copies the board and reaching ranges into the calculator.
-
-**Categories** on a flop or turn lists draw tags. On a river it lists made-hand shares. A combo can carry more than one draw tag.
-
-**Value / Bluffs** lists hands that bet or raise relative to an equity cutoff.
-
-| Mode | Equity used |
+| Setting | Fold |
 | --- | --- |
-| **At this node** | Current board, opponent range before the bet |
-| **After call** | Calling line of that combo’s most frequent bet or raise |
+| Local EV (Fold = 0) | 0 |
+| Global EV (root-centered) | Chip result from the start of the solve, including chips already in the pot |
 
-The cutoff is the filter on the panel. Action EV for the combo is on the same row.
+Action EV is the result of taking that action once and then following the solved strategy. Mixed EV weights those action EVs by the combo’s frequencies.
 
-The **Equity** workspace takes 2 to 6 ranges, an optional board, and optional dead cards. **Auto**, **Exact**, or **Monte Carlo**, then **Calculate**.
+Equity is the showdown share of the pot for the ranges that reach the node. A tie is half. The **Equity** tab lists OOP and IP averages, ten bands, and the hands in the band you click.
 
-## Accuracy
+**Solve → Calculate EV** requests action EVs for the open decision. Opening a decision also starts that load.
 
-The status bar **Nash** is the sum of the two best-response gains. Accuracy is half of Nash. **Accuracy (pot fraction)** `0.005` in Build is 0.5% of the pot. The solve stops at the first check at or below the target.
+## Runouts, categories, bets
+
+**Compare runouts** is on the top strip when the board has 4 or 5 cards and the node is a decision. The same control is the first lower-dock tab. It holds the betting line and lists each card. Click a row to open that card.
+
+**Categories** on a river lists made-hand shares. On a flop or turn it lists draw tags. One combo can carry more than one draw tag.
+
+**Value / Bluffs** lists hands that bet or raise.
+
+| Control | Effect |
+| --- | --- |
+| At this node | Equity on the current board |
+| After call | Equity after the call of that combo’s most used bet or raise |
+| Equity threshold | Percent cutoff. The `<` / `>` button picks the side. |
+| Refresh | Reloads the list |
+| Gear | Minimum bet percent and minimum reach |
+
+## Equity tab in the menu bar
+
+**Equity** in the center of the menu bar is a separate calculator. It takes 2 to 6 ranges. Board and dead cards are optional. Choose **Auto**, **Exact**, or **Monte Carlo**, then **Calculate**.
+
+From Build, **Open ranges in Equity** fills that calculator from the current board and ranges.
+
+## Accuracy on the status bar
+
+**Nash** is the sum of the two best-response gains, in chips and as a percent of the pot. Accuracy is half of the chip Nash gap. **Accuracy (pot fraction)** on Build is the stop target. `0.005` stops at 0.5% of the pot. An empty box leaves the target off, and the run stops at **Iterations** or **Time limit (s)**.
 
 [[How a solver works]]
+[[Locks and saves]]
