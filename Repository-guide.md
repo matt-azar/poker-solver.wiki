@@ -1,34 +1,30 @@
-## Call path
+# Repository guide
 
-1. `src/cli/street_main.cpp` runs a solve from the CLI. `src/explorer/server_http.cpp` and `server_jobs.cpp` run it for Study.
-2. `include/game/street_config.hpp` defines the tree inputs and sizing rules. `src/solver/street_batch.cpp` exposes the production engine.
-3. `src/solver/postflop/` builds the tree, trains the strategy, and answers node queries.
+Source revision `3101f1a` on `main`.
 
-| File under `src/solver/postflop/` | Responsibility |
+| Path | Role |
 | --- | --- |
-| `tree.cpp`, `tables.cpp` | Tree construction, hand support, and compact table storage |
-| `algorithms/`, `schedules.cpp` | Iteration schedules and algorithm dispatch |
-| `traversal.cpp`, `execution.cpp` | Tree walks, reach updates, and worker coordination |
-| `showdown.cpp` | Rank caches and terminal evaluation |
-| `evaluation.cpp`, `inspection.cpp` | NashConv, ranges, action EVs, and runouts |
+| `engine/` | `poker_engine`. Cards, betting tree, CFR+, inspection. |
+| `app/` | `poker_app`. Session train, pause, save, open. Entry: `app/src/session.zig`. |
+| `formats/` | PSOL version 4. `formats/src/psol_v4.zig`. |
+| `host/` | `solver-engine`. `host/src/main.zig`, `host/src/ipc.zig`, `host/src/dispatch.zig`. |
+| `cli/` | `street-config-check` (`cli/src/main.zig`) and `gate-bench` (`cli/src/gate_bench.zig`). |
+| `desktop/` | React Study UI and the Tauri shell. |
+| `configs/` | `street-config 1` samples, `configs/templates/`, `configs/range-profiles/`. |
+| `benchmarks/study/` | Study benchmark cases. |
+| `docs/` | Doc index: `docs/README.md`. |
+| `build.zig` | Installs `solver-engine`, `street-config-check`, and `gate-bench`. The `test` step runs engine, app, formats, and host tests. |
 
-## Build targets
+## Engine modules
 
-| Target | Responsibility |
+| Path | Role |
 | --- | --- |
-| `poker_primitives` | Cards, ranks, categories, and range parsing |
-| `poker_solver` | Production postflop engine |
-| `poker_equity` | Standalone equity calculations |
-| `poker_study` | Checkpoint and analysis services for the explorer |
-| `poker_solver_reference` | Small reference games and trainer verification |
-| `poker_solver_legacy_river` | River oracle and support for older checkpoints |
+| `engine/src/poker/` | Cards, evaluator, ranges, chips, rake, ICM, incentives. |
+| `engine/src/game/` | `street-config 1`, betting rules, compile, tree edits. |
+| `engine/src/solve/` | CFR+, frozen walk, locks, strategy edits, training tables. |
+| `engine/src/analysis/` | Action values, equity, categories, best response. |
+| `engine/src/kernel/terminal.zig` | Chip payoff, then rake, then ICM, then path incentives. |
 
-`POKER_SOLVER_ENABLE_REFERENCE` controls the reference CLIs and related coverage. `POKER_SOLVER_ENABLE_LEGACY_RIVER` controls the legacy target and the explorer build. See [CMakeLists.txt](https://github.com/matt-azar/poker-solver/blob/main/CMakeLists.txt).
+The Study client is `desktop/src/engine/client.ts`. It calls the Tauri command `solver_engine_request`. The shell bridge is `desktop/src-tauri/src/solver_engine.rs`.
 
-## Other entry points
-
-- Study UI and the Tauri shell. [[Study UI]]
-- Shipped configs, templates, and range data. [configs/](https://github.com/matt-azar/poker-solver/tree/main/configs)
-- Engine, service, and HTTP test suites. [tests/](https://github.com/matt-azar/poker-solver/tree/main/tests)
-- [benchmarks/](https://github.com/matt-azar/poker-solver/tree/main/benchmarks)
-- [Documentation index](https://github.com/matt-azar/poker-solver/blob/main/docs/README.md)
+[[Build from source]] · [[Config]] · [[Solver internals]] · [[Engine IPC]] · [[Study UI]]

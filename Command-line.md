@@ -1,41 +1,48 @@
-Run these examples from the repository root after [[Build from source]]. On Windows, use the corresponding `.exe` under `build/Release`.
+# Command line
 
-## Solve a postflop tree
+Solves from Study run inside `solver-engine`. The Tauri shell owns that process. `zig build` also installs `street-config-check` and `gate-bench`.
+
+## street-config-check
 
 ```sh
-./build/street_solver --config configs/street_default.txt --frozen --iterations 200 \
-  --accuracy 0.005 fraction --eval-every 20 --report report.txt
+./zig-out/bin/street-config-check configs/street_default.txt
 ```
 
-Cap 200 iterations. Accuracy check every 20 iterations at 0.5% of pot. The config is a small turn tree. [[Config]]
+The program reads one `street-config 1` file and prints:
 
-| Flag | Effect |
+```text
+ok board_len=<n> pot_tenths=<n> stack_tenths=<n> bytes=<n>
+```
+
+`pot` and `stack` in the file are chip amounts. The printed fields are those amounts times 10. A missing path exits 2.
+
+Source: `cli/src/main.zig`. Parser: `engine/src/game/street_config.zig`. [[Config]]
+
+## gate-bench
+
+```sh
+./zig-out/bin/gate-bench configs/street_default.txt --iterations 2 --threads 1 --label sample --skip-eval
+```
+
+| Flag | Meaning |
 | --- | --- |
-| `--config FILE` or `--config -` | Read a street document from a file or stdin. Later flags override its fields. |
-| `--algorithm vanilla\|cfr_plus\|dcfr\|pcfr_plus` | Select the update schedule. DCFR and PCFR+ require `--frozen` on the production tree. |
-| `--frozen --threads N` | Use a fixed strategy within each pass and allow parallel runout work. |
-| `--time-limit SECONDS` | Stop at an iteration boundary when the time limit is reached. |
-| `--plan-memory` | Build a plan for the tree and print whether it fits the budget. |
-| `--report FILE` | Write the `strategy-report 1` summary. Use `-` to print it alongside the normal output. |
+| `--iterations N` | Iteration cap. Default 2. |
+| `--threads N` | Worker count. |
+| `--label NAME` | Run label. Default `unnamed`. |
+| `--skip-eval` | Skip NashConv. |
+| `--eval-root` | Root EV only. |
+| `--accuracy X` | Stop target. Follow with `fraction` or `chips`. |
+| `--eval-every N` | Iterations between Accuracy checks. |
+| `--time-limit SECONDS` | Soft time cap. |
 
-`player0_expected_utility` is OOP’s root EV. `nash_gap` is the sum of the two unilateral best-response gains. `accuracy` is half that sum in chips. `accuracy_fraction_of_pot` divides it by the starting pot. Pass `chips` after the accuracy target to stop in chip units.
+`--accuracy` runs one frozen CFR+ iteration at a time. The run stops when Accuracy is at or under the threshold, the time limit hits, or the iteration cap hits. Source: `cli/src/gate_bench.zig`.
 
-## River JSON
+Flop-scale runs go through `scripts/zig/run-gate-bounded.sh`.
 
-```sh
-./build/river_solver --config configs/river_default.json --iterations 40
-```
-
-`river_solver` reads five-card JSON and runs the postflop engine. `--print-strategies` prints strategy rows. `--reference` runs the reference enumerator.
-
-## Showdown equity
+## solver-engine
 
 ```sh
-./build/equity_calculator --board Ks,8h,4s,2d --oop KcJd --ip AsQs,AdAh --json
+./zig-out/bin/solver-engine --launch-id local
 ```
 
-Showdown equity for the two ranges. `--max-pair-runouts` caps compatible hand-pair runouts.
-
-## Reference games
-
-Default build includes `kuhn_solver` and `leduc_solver`. Flags: `--help`.
+The process reads framed JSON on stdin and writes framed JSON on stdout. Log lines go to stderr. Operations: [[Engine IPC]].

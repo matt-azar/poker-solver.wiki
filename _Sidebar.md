@@ -16,7 +16,7 @@
 - [[Config]]
 - [[Repository guide]]
 - [[Solver internals]]
-- [[Explorer API]]
+- [[Engine IPC]]
 - [[Study UI]]
 - [[Assistant implementation]]
 

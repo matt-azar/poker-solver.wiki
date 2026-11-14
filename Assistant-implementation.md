@@ -2,24 +2,24 @@
 
 Client-side Study assistant. Player page: [[Study assistant]]. UI map: [[Study UI]].
 
-Documented against `main` at `1904b0b`. Product spec: `docs/STUDY_SETUP_ASSISTANT.md`. Pack index: `docs/ai-context/README.md`.
+Source revision `3101f1a`. Product spec: `docs/STUDY_SETUP_ASSISTANT.md`. Pack index: `docs/ai-context/README.md`.
 
-`StudyAssistantWindow` (`desktop/src/features/assistant/StudyAssistantWindow.tsx`) calls `createOpenAiUnifiedChatClient`. Tests use `createFakeAssistantProvider`. Solve requests go to `explorer`.
+`StudyAssistantWindow` (`desktop/src/features/assistant/StudyAssistantWindow.tsx`) calls `createOpenAiUnifiedChatClient`. Tests use `createFakeAssistantProvider`. Node evidence reads the open Study session through the IPC client.
 
 ## Turn routing
 
 `classifyAssistantTurnIntent` in `desktop/src/domain/assistant/unifiedChat.ts` returns `setup`, `qa`, or `clarify`.
 
-- A leading how, what, where, why, when, who, which, "can I", or "explain" is `qa`.
-- "Can you" plus a mutation verb is `setup`.
-- `set up`, `prepare`, `duplicate`, a board change, or a numeric assignment to pot, stack, or iterations is `setup`.
-- A mutation verb with no clear target is `clarify`. The reply is: "Do you want me to change the Build draft, or explain how to do it in the app?"
+- A leading how, what, where, why, when, who, which, "can I", or "explain" returns `qa`.
+- "Can you" plus a mutation verb returns `setup`.
+- `set up`, `prepare`, `duplicate`, a board change, or a numeric assignment to pot, stack, or iterations returns `setup`.
+- A mutation verb with no target returns `clarify`. The reply text is `Do you want me to change the Build draft, or explain how to do it in the app?`
 
-`qa` uses `answer_user`. `setup` uses `emit_study_setup_proposal` once. Evidence tools may run first, for at most `ASSISTANT_EVIDENCE_TOOL_MAX_ROUNDS` (3). Request text is capped at `ASSISTANT_MAX_TEXT_LENGTH` (2000).
+`qa` calls `answer_user`. `setup` calls `emit_study_setup_proposal` once. Evidence tools may run first, for at most `ASSISTANT_EVIDENCE_TOOL_MAX_ROUNDS` (3). Request text is capped at `ASSISTANT_MAX_TEXT_LENGTH` (2000).
 
 ## OpenAI request
 
-`OpenAiAssistantProvider` posts to `https://api.openai.com/v1/chat/completions`. `OPENAI_ASSISTANT_DEFAULT_MODEL` is `gpt-4.1-mini`. Temperature is 0. The setup-only provider forces `tool_choice` onto `emit_study_setup_proposal`. The unified client also offers `answer_user` and the evidence tools.
+`OpenAiAssistantProvider` posts to `https://api.openai.com/v1/chat/completions`. `OPENAI_ASSISTANT_DEFAULT_MODEL` is `gpt-4.1-mini`. Temperature is 0. The setup-only provider sets `tool_choice` to `emit_study_setup_proposal`. The unified client also offers `answer_user` and the evidence tools.
 
 The user JSON carries the text, the setup summary, the preference summary, capabilities, `draftRevision`, and profile metadata: id, display name, classification, seats, stack, open size, format, stakes label, pot type, `legacyPreset`. That metadata omits full range weights.
 
@@ -29,40 +29,40 @@ System text is assembled in `desktop/src/domain/assistant/contextPacks.ts` from 
 
 | Tool | Role |
 | --- | --- |
-| `answer_user` | Help text. Leaves Build unchanged. |
-| `emit_study_setup_proposal` | Proposal kinds: `prepare_study`, `update_study`, `duplicate_study`, `clarify`, `unsupported`, `unrelated`. |
+| `answer_user` | Help text. The Build draft stays on the current revision. |
+| `emit_study_setup_proposal` | Kinds: `prepare_study`, `update_study`, `duplicate_study`, `clarify`, `unsupported`, `unrelated`. |
 | `query_node_strategy` | Action mix for IP or OOP on the current Study node. |
 | `list_bluff_candidates` | Value / Bluffs join on the current node. Default equity threshold 0.30, minimum bet frequency 0.01, minimum reach 0.005, limit 15, cap 25, sort `betFreq`. `equityMode` is `node`. |
 | `query_selected_hand_analysis` | Selected hand: strategy, mixed EV, per-action EV, equity. |
 
-`STUDY_EVIDENCE_DEFERRED_TOOLS` lists `compare_runouts` and `compare_baseline_scenario`. Those names have no executor.
+`STUDY_EVIDENCE_DEFERRED_TOOLS` lists `compare_runouts` and `compare_baseline_scenario`. The evidence switch leaves both names unmatched.
 
-`StudyEvidenceHost.navigateTo` is for tests. Evidence functions do not call it. `fetchNode` reads one node and leaves the Study selection unchanged. `ensureNodeAnalysis` waits up to 12,000 ms, polling every 120 ms.
+`navigateTo` on `StudyEvidenceHost` is a test hook. Evidence reads call `fetchNode` and keep the current Study selection. `ensureNodeAnalysis` waits up to 12,000 ms and polls every 120 ms.
 
 ## From proposal to Build
 
-`createAssistantSession` in `workflow.ts` interprets. `resolveAssistantProposal` in `resolve.ts` builds a `SetupDraftResult`. Apply is the caller’s job. A new send cancels the in-flight run.
+`createAssistantSession` in `workflow.ts` interprets. `resolveAssistantProposal` in `resolve.ts` builds a `SetupDraftResult`. Apply is the caller's job. A new send cancels the in-flight run.
 
-The revision is frozen when the message is sent. `isStaleProposal` rejects the write if `draftRevision` has moved. The window shows "Setup changed while the assistant ran — regenerate the proposal". `commitAssistantSetup` keeps the frozen revision. The stale path returns that failure. `force` belongs to **Apply anyway**.
+The revision is frozen when the message is sent. `isStaleProposal` rejects the write if `draftRevision` has moved. The window shows `Setup changed while the assistant ran — regenerate the proposal`. `commitAssistantSetup` keeps the frozen revision. **Apply anyway** passes `{ force: true }`.
 
 Create resolution:
 
-1. Seat-by-action composition via `composeSpotFromSeatActions`, when the pot type and both positions are set and the player has not selected a non-synthetic profile. Provenance `seat_action_composed`.
+1. Seat-by-action composition via `composeSpotFromSeatActions` on create, when pot type and both positions are set, `generatedRanges` and `interpolateFromIds` are absent, and the selected profile is missing or `synthetic_fixture`. Provenance `seat_action_composed`.
 2. `generatedRanges` after `validateGeneratedRanges`. 8,000 characters per side. Minimum combo mass 0.5. Provenance `model_generated`.
 3. `interpolateFromIds` with two ids. `interpolateProfilesByStack` in `desktop/src/domain/profiles/interpolate.ts` uses `linear_stack_blend`. `t = (target - low) / (high - low)` on `startingStackBb`. Seats, pot type, stakes label, and format must match. `t` outside 0 to 1 throws. Provenance `interpolated`.
 4. Exact catalogue match. `legacyPreset` rows are excluded from exact match.
 
-On create, a missing stack becomes 100bb and a missing stakes label becomes cEV (`DEFAULT_RAKE_ENVIRONMENT`). `stakesLabel` selects catalogue ranges. Solve rake changes through `fieldEdits.rakeRate` and `fieldEdits.rakeCap`.
+On create, a missing stack becomes 100bb and a missing stakes label becomes cEV (`DEFAULT_RAKE_ENVIRONMENT`). `stakesLabel` selects catalogue ranges. Solve rake is `fieldEdits.rakeRate` and `fieldEdits.rakeCap`.
 
-`fieldEdits` accepts `pot`, `stack`, `iterations`, `accuracy`, `timeLimit`, `threads`, `memoryMib`, `algorithm` (`cfr_plus`, `cfr`, `dcfr`), `samples`, `maxRaises`, `mergeThresholdPct`, `potCap`, `rakeRate`, `rakeCap`, `noThreeBet`, `donkFlop`, `donkTurn`, `donkRiver`, `incentives`, `edgeTags`. Negative pot, stack, or memory is rejected, as are zero threads and a fractional iteration count. Street sizes travel on `treeEdits` and `intent.treePreset` (`oopFlop`, `ipFlop`, and the turn and river bet, raise, and donk fields).
+`fieldEdits` accepts `pot`, `stack`, `iterations`, `accuracy`, `timeLimit`, `threads`, `memoryMib`, `algorithm` (`cfr_plus`, `cfr`, `dcfr`), `samples`, `maxRaises`, `mergeThresholdPct`, `potCap`, `rakeRate`, `rakeCap`, `noThreeBet`, `donkFlop`, `donkTurn`, `donkRiver`, `incentives`, `edgeTags`. Negative pot, stack, or memory is rejected. Zero threads is rejected. A fractional iteration count is rejected. Street sizes travel on `treeEdits` and `intent.treePreset` (`oopFlop`, `ipFlop`, and the turn and river bet, raise, and donk fields).
 
-`derivePostflopPotAndStacks` turns a 100bb start and a 2.5bb open, with the BB calling, into pot 5.5bb and stack 97.5bb.
+`derivePostflopPotAndStacks` in `desktop/src/domain/setup/derive.ts` turns a 100bb start and a 2.5bb open, with the BB calling, into pot 5.5bb and stack 97.5bb.
 
 `commitAssistantSetup` calls `studyStore.applySetupDraft` and builds an `ApplicationReceipt`: before, after, changed fields, range provenance, conflicts, `canSolve`. The chat line after a write comes from `chatContentFromReceipt`.
 
-The window commits when `commitPending` succeeds, then switches the workspace to Build. **Apply to Build** appears when that commit fails and the result still contains a patch. **Apply anyway** passes `{ force: true }` and is shown when `conflicts.length > 0`.
+The window commits when `commitPending` succeeds, then switches the workspace to Build. **Apply to Build** appears when that commit fails and the result still contains a patch. **Apply anyway** is shown when `conflicts.length > 0`.
 
-`undoSetupTransactionGuarded` restores a key only while the current value still equals the value after the apply. Keys that differ are named in the message.
+`undoSetupTransactionGuarded` in `desktop/src/domain/setup/setupTransaction.ts` restores a key only while the current value still equals the value after the apply. Keys that differ are named in the message.
 
 ## Context snapshot
 
@@ -76,7 +76,9 @@ The window commits when `commitPending` succeeds, then switches the workspace to
 
 Inside Tauri the lookup is `assistant_secret_get`, then the browser key if the native store is empty. Outside Tauri the lookup is the browser key only.
 
-`desktop/src-tauri/src/lib.rs` stores the map in `assistant_secrets.json` under the app config directory. Unix mode `0o600` after replace. No OS keychain. No backend proxy.
+`desktop/src-tauri/src/assistant_secrets.rs` stores the map in `assistant_secrets.json` under the app config directory. Unix mode `0o600` after replace.
+
+Browser key: `localStorage` name `holdem-study-openai-key`.
 
 ## Context packs
 
@@ -116,5 +118,7 @@ HOLDEM_STUDY_OPENAI_KEY=... npm run test:assistant-live
 | Window | `desktop/src/features/assistant/StudyAssistantWindow.tsx` |
 | Layout | `desktop/src/state/assistantWindowStore.ts` |
 | Credentials | `desktop/src/platform/credentials.ts` |
+| Secrets file | `desktop/src-tauri/src/assistant_secrets.rs` |
 | Stack blend | `desktop/src/domain/profiles/interpolate.ts` |
 | Pot and stack derivation | `desktop/src/domain/setup/derive.ts` |
+| Undo guard | `desktop/src/domain/setup/setupTransaction.ts` |

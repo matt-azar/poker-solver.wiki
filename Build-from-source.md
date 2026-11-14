@@ -1,43 +1,32 @@
-Build from the repository root with CMake and a C++20 compiler. Use Node.js 22.12 or later for the desktop UI.
+# Build from source
 
-## Linux or WSL
+Zig 0.14.1. Node.js 22 or later for `desktop/`. Rust 1.83 or later for the Tauri shell.
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-(cd build && ctest --output-on-failure)
-```
-
-## Windows
-
-Use a Visual Studio 2022 developer shell.
-
-```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release --parallel
-Push-Location build
-ctest -C Release --output-on-failure
-Pop-Location
-```
-
-Visual Studio executables are under `build/Release`. One program: `--target NAME`. [[Command line]]
-
-## Run Study against the local engine
-
-Start the engine from the repository root.
+From the repository root:
 
 ```sh
-./build/explorer --port 8765
+zig build -Doptimize=ReleaseFast
+zig build test
 ```
 
-Windows: `.\build\Release\explorer.exe --port 8765`. Second terminal:
+`zig build` writes these binaries under `zig-out/bin/`:
+
+- `solver-engine`
+- `street-config-check`
+- `gate-bench`
+
+The default CPU target is `x86_64_v2`. `scripts/build.sh` builds ReleaseFast, runs `zig build test`, then runs the Python smokes in `scripts/zig/`. On Windows the same entry is `scripts/build.ps1`.
+
+Study UI:
 
 ```sh
 cd desktop
 npm ci
-npm run dev
+npm run tauri dev
 ```
 
-Open `http://127.0.0.1:5173`. Vite forwards `/api` to `127.0.0.1:8765`. UI tests: `npm test` in `desktop/`. `npm run build` writes `desktop/dist`. `explorer` serves that directory on port 8765.
+`npm run tauri dev` starts the Tauri shell. The shell starts `solver-engine` with `--launch-id` on inherited pipes. `npm run dev` starts Vite.
 
-Packaged app: [[Install]]. Packaging: [desktop build notes](https://github.com/matt-azar/poker-solver/blob/main/docs/DESKTOP_UI.md#desktop-packaging).
+The desktop package version is 0.1.6. Installer packaging is [`.github/workflows/windows-installer.yml`](https://github.com/matt-azar/poker-solver/blob/main/.github/workflows/windows-installer.yml).
+
+[[Command line]] · [[Engine IPC]] · [[Study UI]]

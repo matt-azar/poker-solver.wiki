@@ -16,6 +16,6 @@ Hold’em Study solves heads-up no-limit Hold’em. Board length is 3, 4, or 5.
 - [[Config]]
 - [[Repository guide]]
 - [[Solver internals]]
-- [[Explorer API]]
+- [[Engine IPC]]
 - [[Study UI]]
 - [[Assistant implementation]]

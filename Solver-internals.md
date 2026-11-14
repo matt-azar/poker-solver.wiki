@@ -1,39 +1,39 @@
-## Tree construction
+# Solver internals
 
-`StreetBatchSolver` builds one public betting tree and reuses its structure across the legal runouts. The starting board sets the number of streets left. The size lists and betting rules determine the actions at each public decision. Tree edits apply before the training tables are allocated.
+Flop, turn, and river share one public betting tree. Board length is 3, 4, or 5. Chance deals the remaining board cards from the joint range. Player 0 is out of position. Player 1 is in position.
 
-The root distribution gives each compatible pair of hole-card combos a probability proportional to the product of their weights. For a fixed pair, the next board card is uniform over the remaining deck. At a deal node, the range-level probability of a card depends on the pairs that reach it.
+The shipped trainer is CFR+. `trainDealByDeal` in `engine/src/solve/algorithms/cfr_plus.zig` does this for each iteration:
 
-An information set is a public line and board plus the acting player’s combo. Each legal runout gets its own strategy rows. A combo can have a row and still have zero reach under the current strategy. Single-action rows have implicit probability 1.
+1. Freeze the current strategy.
+2. Update player 0 on every deal.
+3. Floor that player's regrets and freeze.
+4. Update player 1 on every deal.
+5. Floor that player's regrets and freeze.
+6. Add 1 to `trained`.
+7. Publish the average strategy.
 
-## Range data at a node
+`TrainConfig.iterations` is the number of those passes. `linear_weighting` defaults to true. The average weight is `max(trained, 0)` at the start of the pass. With the flag false, the weight is 1.
 
-| Field | Meaning |
-| --- | --- |
-| `reach` | The combo’s starting weight times the probabilities of its own actions along the line, with board conflicts removed. |
-| `marginal` | Conditional probability after compatible opponent reach. Frequency and EV aggregation uses this. |
-| `structural` | Whether the combo has support in the tree. A supported combo can have zero reach under the current strategy. |
+`trainFrozenCfrPlus` in `engine/src/solve/frozen_walk.zig` is the session trainer. `Session.trainGated` in `app/src/session.zig` is what `solve` calls. Arguments are the iteration count, an Accuracy target, the eval interval, and a time limit.
 
-A new tree from a node uses `reach`. Card removal is applied when the joint distribution is formed.
+Study Settings lists CFR+, Vanilla CFR, and DCFR. The host calls `trainFrozenCfrPlus` for each label.
 
-## A CFR+ iteration
+## Gap and Accuracy
 
-1. Build a strategy from the current regrets and hold it fixed for OOP’s pass.
-2. Walk the tree and add each action’s advantage over the mix to OOP’s regrets, weighted by chance and IP’s reach. Accumulate OOP’s strategy sum using own reach and the iteration weight.
-3. Floor OOP’s regrets at zero. Refresh the strategy, run IP’s pass, and floor IP’s regrets.
+The Nash gap is the sum of the two unilateral best-response gains. Accuracy is half the Nash gap. Both are filled in `engine/src/analysis/evaluation.zig`.
 
-The traversal carries reach by combo and evaluates showdown in batches. With multiple threads, a frozen pass splits work by the first future public card and reduces the results in card order. [CFR+ schedule](https://github.com/matt-azar/poker-solver/blob/main/src/solver/postflop/algorithms/cfr_plus.hpp)
+On a `solve` request, `accuracy` is the stop target. The default unit is a fraction of the pot. A non-positive target leaves the stop on the iteration cap and the time limit. `eval_every` is the iteration gap between checks. `samples` sets that gap when `eval_every` is omitted, and the host caps the gap at 10 iterations.
 
-Vanilla CFR keeps signed regret totals. DCFR discounts signed totals and weights later strategy samples more heavily. PCFR+ uses the previous pass’s instantaneous regret to predict the next mix. The production DCFR and PCFR+ schedules require frozen passes. [Algorithm schedules](https://github.com/matt-azar/poker-solver/tree/main/src/solver/postflop/algorithms)
+## Tables, locks, files
 
-## Evaluation
+Training tables are `engine/src/solve/training_state.zig`.
 
-Normalize the strategy sums to get the average. Evaluate that profile, then compute a best response for each player with the other player fixed. The sum of the two deviation gains is NashConv. The accuracy stop uses half that sum, normally divided by the starting pot.
+Locks are `engine/src/solve/node_lock.zig`. Kind `full` writes one action row onto every combo. Kind `selected` writes that row onto the listed combo indexes. Scope `line` applies on every runout of that betting line. Scope `node` keeps the selected cards. An empty probability row is unlocked. A stored 0 is a locked frequency of 0.
 
-A node query evaluates the average profile on the selected line. For action EV it conditions on the actor’s combo and compatible opponent reach, forces one action, then follows the average. The equity query is the showdown share of the pot for the reaching ranges. Source name `checkdown_equity`. [Mathematics](https://github.com/matt-azar/poker-solver/blob/main/docs/MATHEMATICS.md)
+Strategy edits are `engine/src/solve/strategy_edit.zig`.
 
-## Storage and continuation
+A `.psol` file is version 4 (`formats/src/psol_v4.zig`). Magic is `PSOL`. The header is 32 bytes. Algorithm byte `1` is CFR+. Flag bits mark training state, overlays, and metrics. `OpenError` names are `LegacyCheckpointRejected`, `Kind2RiverRejected`, `UnsupportedFormat`, `InvalidPsol`, and `OutOfMemory`.
 
-The compact tables store regrets, strategy sums, and one reusable strategy workspace as floats. Value reductions use doubles. Memory planning estimates the engine’s allocator charges. Process RSS is a separate measurement.
+Equity for a node is `checkdownEquity` in `engine/src/analysis/equity.zig`. Terminal chips go through `engine/src/kernel/terminal.zig` in this order: chip payoff, rake, ICM, path incentives.
 
-A `.psol` stores the tree configuration and training tables so Continue can start with the same iteration count and schedule. It also stores node locks. [[Explorer API]]
+[[Engine IPC]] · [[Config]]
